@@ -1,0 +1,29 @@
+{
+  "name": "branchwise-folder-map",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Obsidian 文件夹地图，按真实文件夹浏览笔记和引用",
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.minimum.json --noEmit",
+    "build": "npm run check && node tools/build.mjs",
+    "test": "node --experimental-strip-types --test tests/*.test.mjs",
+    "test:ui": "node tests/browser.mjs",
+    "package": "python tools/package.py",
+    "test:stress": "node tests/stress.mjs",
+    "test:zip": "python tools/package.py --exercise",
+    "verify": "python tools/package.py --verify && node tools/check-docs.mjs",
+    "source": "python tools/source.py"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "obsidian": "1.16.0",
+    "playwright-core": "1.60.0",
+    "typescript": "5.9.3",
+    "obsidian-min": "npm:obsidian@1.7.2"
+  },
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

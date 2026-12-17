@@ -1,0 +1,38 @@
+[
+  {
+    "environment": "public-api-types",
+    "status": "passed",
+    "en": ["Obsidian API types", "Type-checked against 1.7.2 and 1.16.0."],
+    "zh": ["Obsidian 公开类型", "1.7.2 和 1.16.0 均通过类型检查。"]
+  },
+  {
+    "environment": "chromium-desktop",
+    "status": "passed",
+    "en": ["Chromium 148, mouse and keyboard", "Extracted ZIP and a simulated host. Folder navigation, links, refresh and view cleanup."],
+    "zh": ["Chromium 148，鼠标与键盘", "用解压产物和模拟宿主验证目录、引用、刷新和视图清理。"]
+  },
+  {
+    "environment": "chromium-touch",
+    "status": "passed",
+    "en": ["Chromium 148, emulated touch", "Single-finger pan, pinch, tap, portrait and landscape. Includes CPU throttling tests."],
+    "zh": ["Chromium 148，触控模拟", "单指拖动、双指缩放、点击和横竖屏均已测试，含 CPU 限速。"]
+  },
+  {
+    "environment": "android-obsidian",
+    "status": "not-run",
+    "en": ["Android Obsidian", "No physical phone or tablet was tested. WebView gestures, installation and device performance remain open."],
+    "zh": ["Android 版 Obsidian", "未在真实手机或平板安装。WebView 手势、安装流程和设备性能待确认。"]
+  },
+  {
+    "environment": "windows-obsidian",
+    "status": "not-run",
+    "en": ["Windows Obsidian", "No Windows client was available. Native loading, restarting and uninstalling remain open."],
+    "zh": ["Windows 版 Obsidian", "未使用真实 Windows 客户端。加载、重启、卸载待确认。"]
+  },
+  {
+    "environment": "linux-obsidian",
+    "status": "blocked",
+    "en": ["Linux Obsidian 1.15.1", "The test environment denied a local socket at startup. The application did not reach its UI."],
+    "zh": ["Linux 版 Obsidian 1.15.1", "测试环境禁止客户端启动所需的本地套接字，未进入应用界面。"]
+  }
+]

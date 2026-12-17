@@ -1,0 +1,284 @@
+{
+  "version": "1.0.0",
+  "archiveSHA256": "afa1136dfae903b18bb4c26ecd87f5cb4edbef5393b9821cf440ee9db1926b82",
+  "pluginBytes": 92594,
+  "input": "Synthetic public-API fixture, Chromium 148.0.7778.0, 1200 x 750 CSS pixels, DPR 2",
+  "rounds": [
+    [
+      {
+        "count": 20000,
+        "shape": "tree",
+        "rate": 1,
+        "baseHeapMiB": 7.1,
+        "open": {
+          "elapsedMs": 146.7,
+          "frames": 9,
+          "p95FrameMs": 21.6,
+          "maxGapMs": 21.6
+        },
+        "expand": {
+          "elapsedMs": 153.7,
+          "frames": 9,
+          "p95FrameMs": 23.6,
+          "maxGapMs": 23.6
+        },
+        "visible": 20313,
+        "openHeapMiB": 17.2,
+        "zoom": {
+          "elapsedMs": 715.4,
+          "frames": 44,
+          "p95FrameMs": 19.9,
+          "maxGapMs": 29.8
+        },
+        "closedHeapMiB": 8.9,
+        "reopenCycles": 4
+      },
+      {
+        "count": 10000,
+        "shape": "tree",
+        "rate": 4,
+        "baseHeapMiB": 4.4,
+        "open": {
+          "elapsedMs": 453,
+          "frames": 24,
+          "p95FrameMs": 26.2,
+          "maxGapMs": 87.2
+        },
+        "expand": {
+          "elapsedMs": 547,
+          "frames": 17,
+          "p95FrameMs": 124.2,
+          "maxGapMs": 124.2
+        },
+        "visible": 10313,
+        "openHeapMiB": 9.7,
+        "zoom": {
+          "elapsedMs": 1136.5,
+          "frames": 44,
+          "p95FrameMs": 29.7,
+          "maxGapMs": 327.1
+        },
+        "closedHeapMiB": 5.9,
+        "reopenCycles": 4
+      },
+      {
+        "count": 6000,
+        "shape": "flat",
+        "rate": 4,
+        "baseHeapMiB": 3,
+        "open": {
+          "elapsedMs": 549.5,
+          "frames": 25,
+          "p95FrameMs": 44.1,
+          "maxGapMs": 57.4
+        },
+        "expand": {
+          "elapsedMs": 777.2,
+          "frames": 17,
+          "p95FrameMs": 252.7,
+          "maxGapMs": 252.7
+        },
+        "visible": 6001,
+        "openHeapMiB": 6.1,
+        "zoom": {
+          "elapsedMs": 768.6,
+          "frames": 44,
+          "p95FrameMs": 21.6,
+          "maxGapMs": 50.7
+        },
+        "closedHeapMiB": 4.3,
+        "reopenCycles": 4
+      }
+    ],
+    [
+      {
+        "count": 20000,
+        "shape": "tree",
+        "rate": 1,
+        "baseHeapMiB": 7,
+        "open": {
+          "elapsedMs": 145.6,
+          "frames": 9,
+          "p95FrameMs": 19.8,
+          "maxGapMs": 19.8
+        },
+        "expand": {
+          "elapsedMs": 213.5,
+          "frames": 12,
+          "p95FrameMs": 29.6,
+          "maxGapMs": 29.6
+        },
+        "visible": 20313,
+        "openHeapMiB": 17.2,
+        "zoom": {
+          "elapsedMs": 715.2,
+          "frames": 44,
+          "p95FrameMs": 17.7,
+          "maxGapMs": 18.7
+        },
+        "closedHeapMiB": 8.9,
+        "reopenCycles": 4
+      },
+      {
+        "count": 10000,
+        "shape": "tree",
+        "rate": 4,
+        "baseHeapMiB": 4.4,
+        "open": {
+          "elapsedMs": 392.9,
+          "frames": 22,
+          "p95FrameMs": 23.3,
+          "maxGapMs": 73.2
+        },
+        "expand": {
+          "elapsedMs": 765,
+          "frames": 24,
+          "p95FrameMs": 153,
+          "maxGapMs": 177
+        },
+        "visible": 10313,
+        "openHeapMiB": 9.7,
+        "zoom": {
+          "elapsedMs": 874.9,
+          "frames": 44,
+          "p95FrameMs": 32.6,
+          "maxGapMs": 81.6
+        },
+        "closedHeapMiB": 5.8,
+        "reopenCycles": 4
+      },
+      {
+        "count": 6000,
+        "shape": "flat",
+        "rate": 4,
+        "baseHeapMiB": 3,
+        "open": {
+          "elapsedMs": 1046.4,
+          "frames": 33,
+          "p95FrameMs": 138.8,
+          "maxGapMs": 152
+        },
+        "expand": {
+          "elapsedMs": 655.9,
+          "frames": 16,
+          "p95FrameMs": 132.5,
+          "maxGapMs": 132.5
+        },
+        "visible": 6001,
+        "openHeapMiB": 6.1,
+        "zoom": {
+          "elapsedMs": 741.6,
+          "frames": 44,
+          "p95FrameMs": 26.4,
+          "maxGapMs": 44.1
+        },
+        "closedHeapMiB": 4.3,
+        "reopenCycles": 4
+      }
+    ],
+    [
+      {
+        "count": 20000,
+        "shape": "tree",
+        "rate": 1,
+        "baseHeapMiB": 7.1,
+        "open": {
+          "elapsedMs": 143.9,
+          "frames": 9,
+          "p95FrameMs": 21.5,
+          "maxGapMs": 21.5
+        },
+        "expand": {
+          "elapsedMs": 129.7,
+          "frames": 7,
+          "p95FrameMs": 26.8,
+          "maxGapMs": 26.8
+        },
+        "visible": 20313,
+        "openHeapMiB": 17.2,
+        "zoom": {
+          "elapsedMs": 929.4,
+          "frames": 44,
+          "p95FrameMs": 20.3,
+          "maxGapMs": 233.3
+        },
+        "closedHeapMiB": 8.9,
+        "reopenCycles": 4
+      },
+      {
+        "count": 10000,
+        "shape": "tree",
+        "rate": 4,
+        "baseHeapMiB": 4.4,
+        "open": {
+          "elapsedMs": 507.8,
+          "frames": 22,
+          "p95FrameMs": 80.1,
+          "maxGapMs": 113.2
+        },
+        "expand": {
+          "elapsedMs": 442.2,
+          "frames": 18,
+          "p95FrameMs": 80.8,
+          "maxGapMs": 80.8
+        },
+        "visible": 10313,
+        "openHeapMiB": 9.7,
+        "zoom": {
+          "elapsedMs": 800.4,
+          "frames": 44,
+          "p95FrameMs": 25.3,
+          "maxGapMs": 54.7
+        },
+        "closedHeapMiB": 5.8,
+        "reopenCycles": 4
+      },
+      {
+        "count": 6000,
+        "shape": "flat",
+        "rate": 4,
+        "baseHeapMiB": 3,
+        "open": {
+          "elapsedMs": 624.3,
+          "frames": 27,
+          "p95FrameMs": 45.7,
+          "maxGapMs": 52.7
+        },
+        "expand": {
+          "elapsedMs": 663.6,
+          "frames": 15,
+          "p95FrameMs": 240.3,
+          "maxGapMs": 240.3
+        },
+        "visible": 6001,
+        "openHeapMiB": 6.1,
+        "zoom": {
+          "elapsedMs": 743.7,
+          "frames": 44,
+          "p95FrameMs": 18.8,
+          "maxGapMs": 46.1
+        },
+        "closedHeapMiB": 4.3,
+        "reopenCycles": 4
+      }
+    ]
+  ],
+  "browserChecks": [
+    "collapsed skeleton and local toggles preserve descendant choices",
+    "reveal all linked notes with one action, unrelated folders stay folded",
+    "directional aggregate → two full paths → reveal pair → inbound/outbound → existing file jump",
+    "one-click expand and fit, anchored wheel, mouse pan, zoom buttons, identical world coordinates",
+    "duplicate names are independent, keyboard search goes to the exact file",
+    "external folder move, sync burst, metadata-only change, disappearing file, delete + create",
+    "map command reuse, current note, 12 close/reopen cycles and mock disable/re-enable cleanup",
+    "touch pan and two-finger pinch in both directions, center preserved, no stray tap, portrait and dark theme",
+    "narrow phone, portrait, landscape and split-pane toolbar access",
+    "self loop, empty library, visible error and recovery from an inconsistent snapshot",
+    "arrow cap announced, all group and search results remain paginated"
+  ],
+  "limits": {
+    "nodeMessage": "暂时无法显示地图\n\n节点数超过 100,000（含库根目录）。为保护内存已停止绘图，未显示截断的地图。\n\n重新读取\n关闭地图",
+    "edgeMessage": "有向边超过 300,000 条，已保留完整目录并暂停双链显示。",
+    "cancelledBuild": true
+  }
+}

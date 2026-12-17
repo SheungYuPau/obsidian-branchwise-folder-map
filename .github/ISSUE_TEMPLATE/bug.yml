@@ -1,0 +1,30 @@
+name: Bug report · 问题反馈
+description: Report a reproducible problem with the folder map. 用合成样本说明问题。
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please use synthetic folder names and remove paths, account details and unrelated text from screenshots. Do not upload a vault or its configuration.
+        请使用虚构目录，遮住截图中的真实路径、账号和无关内容。不要上传笔记库或配置目录。
+  - type: input
+    id: version
+    attributes:
+      label: Plugin, Obsidian and OS versions · 插件、Obsidian 及系统版本
+      placeholder: "1.0.0 / Obsidian x.y.z / Android or Windows"
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction · 如何复现
+      description: Use sample-vault when possible. 可直接用仓库的示例目录描述。
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Expected and actual result · 预期和实际结果
+      description: Include the on-screen message and approximate note count when relevant. 可附脱敏后的页面提示和大致笔记数量。
+    validations:
+      required: true
