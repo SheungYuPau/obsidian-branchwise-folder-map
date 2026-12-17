@@ -134,7 +134,7 @@ async function desktop() {
     assert.equal((await snapshot()).handlers,0);
     await page.evaluate(()=>qa.launch());
     await ready();
-    assert.equal((await snapshot()).handlers,6);
+    assert.equal((await snapshot()).handlers,7);
   }
   await page.evaluate(()=>qa.disable());
   assert.equal(await page.locator('.bf-map').count(),0);

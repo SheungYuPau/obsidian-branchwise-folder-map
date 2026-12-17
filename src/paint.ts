@@ -1,3 +1,4 @@
+import {edgeAlpha, edgeTheme} from './edge-theme.ts';
 import {candidates, height, width, type Bounds, type Box, type Camera, type Layout, type Line, type Point} from './layout.ts';
 import type {Overlay, Arrow} from './relations.ts';
 import {route, caption, type Barrier} from './routes.ts';
@@ -49,9 +50,9 @@ function inView(box: Box, v: Bounds) {
 function trace(ctx: Ctx, l: Line, p: Palette, scale: number, v?: Bounds) {
   if (v && (Math.max(l.ax, l.bx) < v.left || Math.min(l.ax, l.bx) > v.right ||
       Math.max(l.ay, l.by) < v.top || Math.min(l.ay, l.by) > v.bottom)) return;
-  ctx.strokeStyle = color(p, l.branch);
-  ctx.lineWidth = Math.max((l.major ? 0.95 : 0.48) / scale, l.major ? 2.1 : 1.25);
-  ctx.globalAlpha = l.major ? 0.72 : 0.45;
+  ctx.strokeStyle = edgeTheme(p === dark).folder;
+  ctx.lineWidth = Math.max(0.85 / scale,1.65);
+  ctx.globalAlpha = edgeAlpha;
   ctx.beginPath();
   ctx.moveTo(l.ax, l.ay);
   if (l.curved) {
@@ -191,16 +192,17 @@ function detailed(ctx: Ctx, b: Box, p: Palette, k: number, scene: Scene) {
 function arrow(ctx: Ctx, camera: Camera, a: Arrow, p: Palette, barriers: Barrier[]) {
   const k = camera.scale, s = camera.toScreen(a.from), t = camera.toScreen(a.to);
   const dx = t.x - s.x, dy = t.y - s.y, dist = Math.hypot(dx, dy);
-  const c = a.kind === 'in' ? p.in : a.kind === 'out' ? p.out : p.link;
+  const c = edgeTheme(p === dark).reference;
   if (dist < 5 && a.from !== a.to) return;
   const loop = a.from === a.to;
   const q = route(camera, a, barriers);
   const {a:from, b:to, control} = q;
   let label: Point | undefined;
   let angle = Math.atan2(to.y - control.y, to.x - control.x);
-  ctx.lineWidth = 2.1;
+  ctx.lineWidth = Math.max(0.85,1.65*k);
+  ctx.globalAlpha = edgeAlpha;
   ctx.strokeStyle = ctx.fillStyle = c;
-  ctx.setLineDash(a.aggregate ? [3, 4] : [8, 5]);
+  ctx.setLineDash([]);
   ctx.beginPath();
   if (loop) {
     const x = s.x + a.from.w * k / 2;
@@ -221,6 +223,7 @@ function arrow(ctx: Ctx, camera: Camera, a: Arrow, p: Palette, barriers: Barrier
   ctx.lineTo(to.x - 9 * Math.cos(angle - 0.48), to.y - 9 * Math.sin(angle - 0.48));
   ctx.lineTo(to.x - 9 * Math.cos(angle + 0.48), to.y - 9 * Math.sin(angle + 0.48));
   ctx.closePath(); ctx.fill();
+  ctx.globalAlpha = 1;
   if ((a.count > 1 || a.aggregate) && (dist >= 70 || loop)) {
     ctx.font = '600 11px ' + FONT;
     const str = '×' + a.count, w = ctx.measureText(str).width + 12;

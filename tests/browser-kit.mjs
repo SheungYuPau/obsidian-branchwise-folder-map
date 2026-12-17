@@ -12,7 +12,7 @@ const manifest = JSON.parse(await readFile(join(folder,'manifest.json'),'utf8'))
 assert.equal(manifest.id,'branchwise-folder-map');
 export const output = resolve(process.env.MAP_RESULTS || 'lab/results');
 await mkdir(output,{recursive:true});
-export const state = data => ({tree:source(data),name:data.name,resolved:data.resolved});
+export const state = data => ({tree:source(data),name:data.name,resolved:data.resolved,tags:data.tags,unresolved:data.unresolved});
 
 export async function openBrowser() {
   return chromium.launch({
@@ -21,7 +21,7 @@ export async function openBrowser() {
   });
 }
 
-export async function harness(browser, data, {w=1280,h=800,touch=false,dpr=1,dark=false}={}) {
+export async function harness(browser, data, {w=1280,h=800,touch=false,dpr=1,dark=false,mode="tree"}={}) {
   const context = await browser.newContext({
     viewport:{width:w,height:h},hasTouch:touch,isMobile:touch,deviceScaleFactor:dpr,locale:'zh-CN',
     offline:true,
@@ -33,7 +33,7 @@ export async function harness(browser, data, {w=1280,h=800,touch=false,dpr=1,dar
   page.on('request', r => requests.push(r.url()));
   await page.setContent('<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><style>html,body,#app,.view-content {margin:0;height:100%;width:100%;overflow:hidden;}*{box-sizing:border-box;}</style></head><body class="' + (dark ? 'theme-dark' : 'theme-light') + '"><main id="app" class="workspace-leaf-content"></main></body></html>');
   await page.addStyleTag({content:css});
-  await page.evaluate(installHost, {...state(data),bundle});
+  await page.evaluate(installHost, {...state(data),bundle,treeMode:mode==="tree"});
   const tick = () => page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r(true)))));
   async function ready(timeout=25000) {
     await page.waitForFunction(()=>document.querySelector('.bf-map')?.getAttribute('aria-busy')==='false',undefined,{timeout});
@@ -48,7 +48,7 @@ export async function harness(browser, data, {w=1280,h=800,touch=false,dpr=1,dar
     await ready();
   };
   const coords = (path,fold=false) => page.evaluate(({path,fold})=>{
-    const m = window.qa.map, b=m.layout.byPath.get(path);
+    const m = window.qa.map, b=m.graph?.byId.get(path) ?? m.layout?.byPath.get(path);
     if(!b) throw Error('not visible: ' + path);
     const screen = m.camera.toScreen({x:b.x+(fold?(-b.w/2+21):0),y:b.y});
     const r=m.canvas.getBoundingClientRect();
@@ -61,6 +61,7 @@ export async function harness(browser, data, {w=1280,h=800,touch=false,dpr=1,dar
   }
   const fingerprint = () => page.evaluate(()=>{
     const m = window.qa.map;
+    if (m.graph) return JSON.stringify(m.graph.vertices.map(v=>[v.id,v.x,v.y,v.fixed]));
     return JSON.stringify([m.layout.boxes.map(b=>[b.item.path,b.x,b.y]),[...m.expanded]]);
   });
   async function find(text) {

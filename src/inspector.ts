@@ -1,4 +1,4 @@
-import {add, button, icon, kindText, pages} from './dom.ts';
+import {add, button, clearContent, icon, kindText, pages} from './dom.ts';
 import {consume, kinds, labels, pretty, summarize, type Edge, type Group, type Item, type Kind, type Links, type Summary} from './model.ts';
 import {blankOverlay, filtered, project, type Overlay} from './relations.ts';
 import type {Layout} from './layout.ts';
@@ -43,7 +43,7 @@ export class Inspector {
   hide() {
     this.serial++;
     this.host.hidden = true;
-    this.host.replaceChildren();
+    clearContent(this.host);
     this.scope = this.summary = this.layout = this.links = undefined;
     this.groups = [];
     this.reset();
@@ -62,7 +62,7 @@ export class Inspector {
       this.scope = item;
       this.links = links;
       this.actions.draw(blankOverlay());
-      this.host.replaceChildren();
+      clearContent(this.host);
       const head = add(this.host, 'div', 'panel-header');
       add(head, 'strong', 'name', '正在汇总引用…');
       button(head, '关闭详情', 'close-panel', this.actions.close, 'close', true);
@@ -92,7 +92,7 @@ export class Inspector {
   private render() {
     const {scope: item, host, summary, layout, actions, projection: overlay, detail, links} = this;
     if (!item || !summary || !layout || !links) return;
-    host.replaceChildren();
+    clearContent(host);
     const head = add(host, 'div', 'panel-header');
     icon(head, item.folder ? 'folder' : 'note');
     add(head, 'strong', 'name', item.title);

@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import {join, relative, resolve, sep} from 'node:path';
 import {readdir,readFile,writeFile,copyFile,mkdir,mkdtemp,rename,rm,stat} from 'node:fs/promises';
 import {harness,openBrowser,state} from './browser-kit.mjs';
+import {mapTest} from './graph-kit.mjs';
 import {simple,S,T} from './fixtures.mjs';
 
 const base = resolve('lab');
@@ -43,6 +44,22 @@ try {
   const before=await Promise.all(simple().files.map(p=>digest(join(root,p))));
   const old=join(root,S), bytes=await readFile(old);
   const data=await physical(simple().resolved);
+  const network=await mapTest(browser,data,{w:1200,h:750,touch:true,dpr:2});
+  await network.settle();
+  await network.settings();
+  await network.check('hierarchy',true);
+  await network.close();
+  await network.settle();
+  const originalModel=await network.page.evaluate(()=>JSON.stringify(qa.data));
+  const samples=async()=>Promise.all(simple().files.map(p=>digest(join(root,p))));
+  for (const id of [S,'\0folder:观察/海岸']) {
+    await network.drag(id,{x:53,y:-35},async()=>{
+      assert.deepEqual(await samples(),before);
+      assert.equal(await network.page.evaluate(()=>JSON.stringify(qa.data)),originalModel);
+    });
+  }
+  assert.equal((await network.snapshot()).opened.length,0);
+  console.log('PASS no disk or delivered metadata changes at five drag positions and release, both vertex kinds');
   const t=await harness(browser,data);
   await t.activate('expand-all');
   await t.clickNode(S);
@@ -52,15 +69,33 @@ try {
   assert.equal((await stat(join(root,large))).size,16*1024*1024);
   await t.page.evaluate(d=>{qa.setData(d);qa.emit('v:create');},state(await physical(simple().resolved)));
   await settle(t);
+  await network.page.evaluate(d=>{qa.setData(d);qa.emit('v:create');},state(await physical(simple().resolved)));
+  await settle(network);
+  assert.equal((await network.snapshot()).totals.note,5);
   assert.equal((await t.snapshot()).notes,5);
   await writeFile(old+'.tmp',Buffer.concat([bytes,Buffer.from('\n[[原理/引力]]\n')]));
   await rename(old+'.tmp',old);
   const edits=await physical({[S]:{[T]:3}, [T]:{[S]:1}});
   await t.page.evaluate(d=>{qa.setData(d);qa.emit('m:resolved');},state(edits));
   await settle(t);
+  await network.page.evaluate(d=>{qa.setData(d);qa.emit('m:changed');qa.emit('m:resolved');},state(edits));
+  await settle(network);
+  assert.equal((await network.snapshot()).count,4);
   assert.equal((await t.snapshot()).count,4);
   const moved='观察/海岸/潮汐修订.md';
+  const pinned=await network.point(S);
   await rename(old,join(root,moved));
+  await network.page.evaluate(({d,moved,S})=>{
+    qa.setData(d);qa.emit('v:rename',qa.file(moved),S);
+  },{d:state(await physical(edits.resolved)),moved,S});
+  await settle(network);
+  assert.equal((await network.snapshot()).edges,0);
+  assert.deepEqual(await network.point(moved),pinned);
+  assert.equal(await network.page.evaluate(p=>qa.map.graph.byId.has(p),S),false);
+  await network.page.evaluate(d=>{qa.setData(d);qa.emit('m:resolved');},state(await physical({[moved]:{[T]:3}})));
+  await settle(network);
+  assert.equal((await network.snapshot()).edges,1);assert.equal((await network.snapshot()).count,3);
+  await network.end();
   await t.page.evaluate(({d,moved,S})=>{
     qa.setData(d);qa.emit('v:rename',qa.file(moved),S);
   },{d:state(await physical(edits.resolved)),moved,S});

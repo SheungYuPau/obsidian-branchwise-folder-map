@@ -1,5 +1,5 @@
 name: Bug report · 问题反馈
-description: Report a reproducible problem with the folder map. 用合成样本说明问题。
+description: Report a reproducible problem with Branchwise Graph. 用合成样本说明问题。
 title: "[Bug] "
 body:
   - type: markdown
@@ -11,14 +11,14 @@ body:
     id: version
     attributes:
       label: Plugin, Obsidian and OS versions · 插件、Obsidian 及系统版本
-      placeholder: "1.0.0 / Obsidian x.y.z / Android or Windows"
+      placeholder: "1.1.0 / Obsidian x.y.z / Android or Windows"
     validations:
       required: true
   - type: textarea
     id: reproduce
     attributes:
       label: Reproduction · 如何复现
-      description: Use sample-vault when possible. 可直接用仓库的示例目录描述。
+      description: Include view mode, filters and a synthetic sample. 请说明视图模式、筛选项和合成样本。
     validations:
       required: true
   - type: textarea

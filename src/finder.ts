@@ -1,4 +1,4 @@
-import {add, button, icon, pages} from './dom.ts';
+import {add, button, clearContent, listen, icon, pages} from './dom.ts';
 import {consume, matchPaths, pretty, type Tree, type Item} from './model.ts';
 
 const PAGE = 16;
@@ -27,8 +27,8 @@ export class Finder {
     input.autocomplete = 'off';
     button(line, '关闭查找', 'close-search', () => this.hide(), 'close', true);
     this.hits = add(host, 'div', 'results');
-    input.addEventListener('input', () => void this.search());
-    host.addEventListener('keydown', e => {
+    listen(input,'input', () => void this.search());
+    listen(host,'keydown', e => {
       if (e.isComposing) return;
       if (e.key === 'Escape') { this.hide(); e.stopPropagation(); return; }
       if (e.key === 'Enter' && e.target === input && this.matches.length) {
@@ -49,7 +49,7 @@ export class Finder {
   hide() {
     this.serial++;
     this.host.hidden = true;
-    this.hits.replaceChildren();
+    clearContent(this.hits);
     this.matches = [];
   }
   open() {
@@ -63,7 +63,7 @@ export class Finder {
     const serial = ++this.serial;
     this.page = 0;
     this.matches = [];
-    this.hits.replaceChildren();
+    clearContent(this.hits);
     if (!this.tree) return;
     if (!this.input.value.trim()) {
       add(this.hits, 'div', 'search-caption', '同名笔记会分别列出完整路径。');
@@ -76,7 +76,7 @@ export class Finder {
   }
   private render() {
     const {hits, page, matches} = this;
-    hits.replaceChildren();
+    clearContent(hits);
     add(hits, 'div', 'search-caption', matches.length ? matches.length + ' 个匹配项' : '未找到，试试更短的名称。');
     for (const item of matches.slice(page * PAGE, page * PAGE + PAGE)) {
       const row = button(hits, pretty(item.path), 'result', () => this.pick(item), item.folder ? 'folder' : 'note', true);

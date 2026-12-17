@@ -6,6 +6,12 @@ const matrix = JSON.parse(await read('docs/platforms.json'));
 const lock = JSON.parse(await read('package-lock.json'));
 const actions = await read('.github/workflows/ci.yml');
 assert.equal(lock.version,manifest.version);
+assert.equal(lock.packages[''].version,manifest.version);
+assert.equal(manifest.name,'Branchwise Graph');
+assert.equal(manifest.id,'branchwise-folder-map');
+const versions=JSON.parse(await read('versions.json'));
+assert.equal(versions['1.0.0'],'1.7.2');
+assert.equal(versions[manifest.version],manifest.minAppVersion);
 assert.equal(lock.name,manifest.id);
 assert.equal(lock.packages['node_modules/obsidian-min'].version,manifest.minAppVersion);
 assert.equal(new Set(matrix.map(row=>row.environment)).size,matrix.length);
@@ -31,7 +37,7 @@ for (const lang of ['en','zh']) {
   const update = original.slice(0,original.indexOf(start)+start.length)+'\n'+lines.join('\n')+'\n'+original.slice(original.indexOf(end));
   if(process.argv.includes('--write')) await writeFile(file,update);
   else assert.equal(original,update,'Refresh the platform table with node tools/check-docs.mjs --write');
-  for(const str of [manifest.id+'-'+manifest.version+'.zip',manifest.minAppVersion,'AGENTS.md','LICENSE','README'+(lang==='zh'?'':'.zh-CN')+'.md']) assert.ok(update.includes(str),file+' missing '+str);
+  for(const str of ['Branchwise Graph','Branchwise 关系图谱','1.0.0','docs/release-1.1.0.md',manifest.id+'-'+manifest.version+'.zip',manifest.minAppVersion,'AGENTS.md','LICENSE','README'+(lang==='zh'?'':'.zh-CN')+'.md']) assert.ok(update.includes(str),file+' missing '+str);
   for(const [,link] of update.matchAll(/\]\(([^)]+)\)/g)) {
     if (/^https?:|^#/.test(link)) continue;
     await access(decodeURIComponent(link.split('#')[0]));

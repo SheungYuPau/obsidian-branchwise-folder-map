@@ -2,7 +2,7 @@
  * A minimal, deliberately strict public-API double for browser tests.
  * There is no Obsidian parser here. resolvedLinks is explicit fixture data.
  */
-export function installHost({tree, name, resolved, bundle}) {
+export function installHost({tree, name, resolved, unresolved, tags, bundle, treeMode}) {
   const output = {opened:[], notices:[], violations:[], registrations:[]};
   const events = new Map();
   function on(name, callback) {
@@ -37,7 +37,7 @@ export function installHost({tree, name, resolved, bundle}) {
     addRibbonIcon(icon, title, callback) { this.ribbon = {icon,title,callback}; }
     addCommand(command) { commands.set(command.id, command); }
   }
-  const registry = {ItemView, Plugin, TFile, Notice};
+  const registry = {ItemView, Plugin, TFile, Notice, getAllTags:cache=>cache.values};
   const module = {exports:{}};
   const load = new Function('module', 'exports', 'require', bundle);
   load(module, module.exports, id => {
@@ -56,7 +56,9 @@ export function installHost({tree, name, resolved, bundle}) {
       if (!(k in t)) {output.violations.push(String(k));throw Error('Unexpected Vault API ' + String(k));}
       return t[k];
     }}),
-    metadataCache: {on:(name,cb)=>on('m:'+name, cb), get resolvedLinks() {return data.resolved;}},
+    metadataCache: {on:(name,cb)=>on('m:'+name, cb), get resolvedLinks() {return data.resolved;},
+      get unresolvedLinks(){return data.unresolved ?? {};},
+      getFileCache: file => data.tags?.[file.path] ? {values:data.tags[file.path]} : null,},
     workspace: {
       on:(name,cb) => on('w:'+name,cb),
       getActiveFile: () => activeFile,
@@ -99,7 +101,7 @@ export function installHost({tree, name, resolved, bundle}) {
       else Object.setPrototypeOf(item, TFile.prototype);
     }
   }
-  setData({tree,name,resolved});
+  setData({tree,name,resolved,unresolved,tags});
   const enable = async () => { plugin = new PluginClass(); await plugin.onload(); };
   const disable = async () => {
     await leaf?.detach();
@@ -107,6 +109,13 @@ export function installHost({tree, name, resolved, bundle}) {
   };
   async function launch(path) {
     if (!plugin) await enable();
+    if (treeMode && !leaf) {
+      commands.get('open').callback();
+      const tab = document.querySelector('[data-command=tree-mode]');
+      if (!tab) throw Error('new default graph view not mounted');
+      tab.click();
+      if (!path) return;
+    }
     if (path) {
       activeFile = byPath.get(path);
       const cmd = commands.get('locate');
@@ -116,6 +125,20 @@ export function installHost({tree, name, resolved, bundle}) {
   }
   function snapshot() {
     const m = leaf?.view.map;
+    if (m?.el.classList.contains('bf-free')) {
+      const graph=m.graph, c=m.camera;
+      return {
+        ...output,handlers:[...events.values()].reduce((n,s)=>n+s.size,0),
+        open:!!leaf,mode:'graph',visible:graph?.vertices.length,totals:graph?.totals,
+        scale:c.scale,x:c.x,y:c.y,w:c.w,h:c.h,frames:m.frames,
+        selected:m.selected,hover:m.hover,panel:m.panel,prefs:m.prefs,
+        labels:m.renderer.labels.length, metrics:m.renderer.metrics,
+        count:graph?.occurrences,edges:graph?.references,missing:graph?.missing,
+        tags:graph?.memberships, hierarchy:graph?.hierarchy,
+        fit:graph?.vertices.every(v=>{const p=c.toScreen(v);return p.x>=0 && p.y>=0 && p.x<=c.w && p.y<=c.h;}),
+        pins:[...m.pins.keys()],
+      };
+    }
     const l = m?.layout;
     const camera = m?.camera;
     const a = l && camera.toScreen({x:l.bounds.left,y:l.bounds.top});
@@ -130,7 +153,7 @@ export function installHost({tree, name, resolved, bundle}) {
       fit:!!l && a.x >= -0.01 && a.y >= -0.01 && b.x <= camera.w + 0.01 && b.y <= camera.h + 0.01,
     };
   }
-  window.qa = {output, setData, launch, enable, disable, emit, snapshot, commands,
+  window.qa = {ribbonName:()=>plugin.ribbon.title,ribbon:()=>plugin.ribbon.callback(),output, setData, launch, enable, disable, emit, snapshot, commands,
     get map(){return leaf?.view.map;},
     get data(){return data;},
     get view(){return leaf?.view;},

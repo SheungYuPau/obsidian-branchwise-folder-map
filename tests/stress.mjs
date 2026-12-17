@@ -105,7 +105,7 @@ async function run(count,shape,rate) {
     await page.evaluate(()=>qa.close());
     assert.equal((await snapshot()).handlers,0);
     await measure(t,'open');
-    assert.equal((await snapshot()).handlers,6);
+    assert.equal((await snapshot()).handlers,7);
   }
   await page.evaluate(()=>qa.close());
   results.closedHeapMiB=await heap(t);

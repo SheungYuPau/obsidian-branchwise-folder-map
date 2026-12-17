@@ -1,18 +1,18 @@
-import {add, button, icon, kindText} from './dom.ts';
+import {add, button, clearContent, icon, kindText, listen, release} from './dom.ts';
 import {Finder} from './finder.ts';
 import {bindGestures} from './gestures.ts';
 import {Inspector} from './inspector.ts';
 import {arrange, both, Camera, card, type Layout, type Point} from './layout.ts';
 import {ancestors, buildLinks, buildTree, consume, emptyLinks, pretty, renamePath, ROOT,
-        type Edge, type Item, type Resolved, type Source, type Tree} from './model.ts';
+        type Edge, type Item, type Tree} from './model.ts';
 import {overview, Renderer, type Overview} from './paint.ts';
+import type {Input} from './network.ts';
 import {blankOverlay} from './relations.ts';
 
 /** Only the public read surface and navigation callbacks cross this boundary. */
-export interface Host {
-  source(): Source;
+export interface Host extends Input {
   name(): string;
-  links(): Resolved;
+  switchMode(): void;
   open(path: string): Promise<boolean>;
   close(): void;
 }
@@ -70,11 +70,11 @@ export class FolderMap {
     this.win = container.ownerDocument.defaultView!;
     const el = this.el = add(container, 'div', 'map');
     el.setAttribute('role', 'region');
-    el.setAttribute('aria-label', '文件夹地图');
+    el.setAttribute('aria-label', 'Branchwise 目录树');
     const bar = add(el, 'div', 'toolbar');
     const brand = add(bar, 'div', 'brand');
     icon(brand, 'map');
-    add(brand, 'strong', 'title', '文件夹地图');
+    add(brand, 'strong', 'title', 'Branchwise 目录树');
     const nav = add(bar, 'div', 'tools');
     button(nav, '展开全部', 'expand-all', () => this.expandAll(true), 'expand').classList.add('bf-primary');
     button(nav, '折叠全部', 'collapse-all', () => this.expandAll(false), 'collapse');
@@ -86,6 +86,7 @@ export class FolderMap {
     }, 'link');
     this.linksButton.setAttribute('aria-pressed', 'false');
     button(extra, '查找', 'search', () => this.finder.open(), 'search');
+    button(extra, '自由图谱', 'graph-mode', () => host.switchMode(), 'network');
     button(extra, '刷新地图', 'refresh', () => this.reload(), 'refresh', true);
     const body = add(el, 'div', 'body');
     this.stage = add(body, 'div', 'stage');
@@ -101,6 +102,9 @@ export class FolderMap {
     this.zoomText.textContent = '100%';
     button(zoom, '放大', 'plus', () => this.zoom(1.4), 'plus', true);
     const foot = add(el, 'div', 'footer');
+    const legend = add(foot, 'div', 'legend');
+    add(legend, 'span', 'legend-reference', '双链');
+    add(legend, 'span', 'legend-folder', '层级');
     this.counter = add(foot, 'span', 'count');
     this.status = add(foot, 'span', 'status');
     this.status.setAttribute('role', 'status');
@@ -134,13 +138,14 @@ export class FolderMap {
     this.observer = new this.win.ResizeObserver(() => this.resize());
     this.observer.observe(this.stage);
     this.observer.observe(el);
-    el.addEventListener('keydown', e => this.key(e));
+    listen(el,'keydown', e => this.key(e));
     this.resize();
     this.start();
   }
 
   private get dark() { return this.el.ownerDocument.body.classList.contains('theme-dark'); }
   private key(e: KeyboardEvent) {
+    if (e.isComposing) return;
     if (e.key === 'Escape') {
       if (!this.finder.host.hidden) this.finder.hide();
       else this.closeDetails();
@@ -204,8 +209,8 @@ export class FolderMap {
   private resize() {
     if (this.disposed) return;
     const el = this.el;
-    el.classList.toggle('bf-narrow', el.clientWidth < 800);
-    el.classList.toggle('bf-phone', el.clientWidth < 570);
+    el.classList.toggle('bf-narrow', el.clientWidth < 1040);
+    el.classList.toggle('bf-phone', el.clientWidth < 695);
     el.classList.toggle('bf-tight', el.clientWidth < 400);
     el.classList.toggle('bf-short', el.clientHeight < 470);
     const w = this.stage.clientWidth, h = this.stage.clientHeight;
@@ -227,7 +232,7 @@ export class FolderMap {
         const percent = this.camera.scale * 100;
         this.zoomText.textContent = (percent < 0.1 ? '<0.1' : percent < 10 ? percent.toFixed(1) : Math.round(percent)) + '%';
         const hint = this.selected !== undefined ?
-          (this.tree?.byPath.get(this.selected)?.folder ? '实线为目录 · 点线为分支汇总 · 虚线为笔记引用' : '实线为目录 · 蓝色入链 · 橙色出链 · 紫色自引') :
+          (this.tree?.byPath.get(this.selected)?.folder ? '选中目录时按分支汇总引用' : '箭头指向被引笔记') :
           this.camera.scale < 0.60 ? '全局视图 · 放大查看笔记名' : '点 ± 收放目录 · 点名称看双链';
         if (this.status.textContent !== hint) this.status.textContent = hint;
       } catch (e) { this.fail(e); }
@@ -566,6 +571,8 @@ export class FolderMap {
     this.expanded.clear();
     this.renderer.clear();
     this.canvas.width = this.canvas.height = 1;
+    clearContent(this.el);
+    release(this.el);
     this.el.remove();
   }
 }

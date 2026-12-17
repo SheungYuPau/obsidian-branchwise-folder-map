@@ -1,9 +1,9 @@
 {
   "id": "branchwise-folder-map",
-  "name": "文件夹地图",
-  "version": "1.0.0",
+  "name": "Branchwise Graph",
+  "version": "1.1.0",
   "minAppVersion": "1.7.2",
-  "description": "沿真实目录浏览笔记，一键展开全图，按分支追溯笔记间的有向引用。",
+  "description": "用可拖动的力导向图探索笔记与双链，按真实文件夹聚类，也可切换到目录树。",
   "author": "Branchwise contributors",
   "isDesktopOnly": false
 }

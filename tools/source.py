@@ -16,15 +16,19 @@ files = [
     'README.md', 'README.zh-CN.md', 'CHANGELOG.md', 'AGENTS.md', 'LICENSE', 'THIRD_PARTY.md',
     'manifest.json', 'versions.json', 'styles.css', 'package.json', 'package-lock.json',
     'tsconfig.json', 'tsconfig.minimum.json',
-    'tools/build.mjs', 'tools/check-docs.mjs', 'tools/package.py', 'tools/source.py',
+    'tools/release-check.mjs', 'tools/upgrade.py', 'tools/build.mjs', 'tools/check-docs.mjs', 'tools/package.py', 'tools/source.py',
     'docs/design.md', 'docs/SHA256SUMS.txt', 'docs/validation.md', 'docs/platforms.json',
-    'docs/benchmarks.json', 'docs/overview.png', 'docs/references.png', 'docs/tablet-dark.png', 'docs/large.png',
+    'docs/release-1.1.0.md', 'docs/free-overview.png', 'docs/free-dark.png', 'docs/free-display.png',
+    'docs/free-focused-20000.png', 'docs/free-node-limit.png', 'docs/free-edge-limit.png',
+    'docs/free-narrow.png', 'docs/free-scale-20000.png', 'docs/benchmarks.json', 'docs/overview.png', 'docs/references.png', 'docs/tablet-dark.png', 'docs/large.png',
     'sample-vault/原理/引力.md', 'sample-vault/图集/引力.md', 'sample-vault/随记/孤岛.md',
     'sample-vault/观察/海岸/潮汐.md', 'sample-vault/空目录/.gitkeep',
 ]
 files.extend('src/' + name + '.ts' for name in (
+    'edge-theme', 'force-map', 'graph-paint', 'graph-side', 'network', 'physics', 'settings',
     'dom', 'finder', 'gestures', 'inspector', 'layout', 'main', 'model', 'paint', 'relations', 'routes', 'ui'))
 files.extend('tests/' + name + '.mjs' for name in (
+    'graph-kit', 'graph', 'graph-stress', 'network.test', 'upgrade',
     'browser-kit', 'browser', 'disk', 'fixtures', 'host', 'model.test', 'stress'))
 
 target = ROOT / 'release' / f'{plugin}-source-{version}.zip'

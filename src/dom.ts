@@ -1,4 +1,10 @@
 const icons = {
+  network: 'M9 6A3 3 0 1 1 3 6A3 3 0 1 1 9 6 M21 11A3 3 0 1 1 15 11A3 3 0 1 1 21 11 M11 19A3 3 0 1 1 5 19A3 3 0 1 1 11 19 M9 7L15 10 M16 13L10 17 M6 9L8 16',
+  settings: 'M4 6H11 M15 6H20 M4 12H6 M10 12H20 M4 18H13 M17 18H20 M11 4V8H15V4Z M6 10V14H10V10Z M13 16V20H17V16Z',
+  pin: 'M8 4H16L15 6V11L18 14V15H6V14L9 11V6Z M12 15V21',
+  pause: 'M8 5V19 M16 5V19',
+  play: 'M6 4L19 12L6 20Z',
+  up: 'M5 12L12 5L19 12 M12 5V20',
   plus: 'M5 12H19 M12 5V19',
   minus: 'M5 12H19',
   expand: 'M3 9V4H8 M16 4H21V9 M21 15V20H16 M8 20H3V15 M3 4L9 10 M21 4L15 10 M21 20L15 14 M3 20L9 14',
@@ -53,7 +59,7 @@ export function button(parent: HTMLElement, label: string, command: string, acti
   b.dataset.command = command;
   if (glyph) icon(b, glyph);
   if (!compact) add(b, 'span', 'button-label', label);
-  b.addEventListener('click', action);
+  listen(b,'click',action);
   return b;
 }
 
@@ -68,4 +74,26 @@ export function pages(parent: HTMLElement, size: number, count: number, current:
 
 export function kindText(n: number, count: number) {
   return n.toLocaleString() + ' 条有向边 · ' + count.toLocaleString() + ' 次引用';
+}
+
+// A browser can retain detached focused controls (e.g. search/autofill). Drop
+// their handlers explicitly so those controls cannot retain a graph snapshot.
+const lifetime = new WeakMap<Element,AbortController>();
+export function listen<K extends keyof HTMLElementEventMap>(
+  target: HTMLElement, event: K, action: (e: HTMLElementEventMap[K]) => void
+) {
+  let controller = lifetime.get(target);
+  if (!controller) {
+    controller = new target.ownerDocument.defaultView!.AbortController();
+    lifetime.set(target,controller);
+  }
+  target.addEventListener(event,action,{signal:controller.signal});
+}
+export function release(target: Element) {
+  lifetime.get(target)?.abort();
+  lifetime.delete(target);
+}
+export function clearContent(parent: HTMLElement) {
+  for (const child of parent.querySelectorAll('*')) release(child);
+  parent.replaceChildren();
 }

@@ -15,7 +15,7 @@ const result = await build({
   bundle: true, format: 'cjs', platform: 'browser', target: 'es2020',
   external: ['obsidian'], charset: 'utf8', minify: false, treeShaking: true,
   legalComments:'inline', metafile: true,
-  banner: {js: '/*! Branchwise Folder Map v' + pkg.version + '\n' + license +
+  banner: {js: '/*! Branchwise Graph v' + pkg.version + '\n' + license +
     '\nIncludes helpers emitted by esbuild, Copyright (c) 2020 Evan Wallace (MIT).\n*/'},
 });
 if (Object.keys(result.metafile.inputs).some(f => !f.startsWith('src/')) ||

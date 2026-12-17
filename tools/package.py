@@ -88,8 +88,10 @@ def exercise(blob, stress):
                     f.write(install.read(f'{PLUGIN}/{name}'))
         env = dict(os.environ, MAP_BUNDLE=str(plugins / PLUGIN))
         subprocess.run(['node', 'tests/browser.mjs'], check=True, cwd=ROOT, env=env)
+        subprocess.run(['node', 'tests/graph.mjs'], check=True, cwd=ROOT, env=env)
         subprocess.run(['node', 'tests/disk.mjs'], check=True, cwd=ROOT, env=env)
         if stress:
+            subprocess.run(['node', 'tests/graph-stress.mjs'], check=True, cwd=ROOT, env=env)
             subprocess.run(['node', 'tests/stress.mjs'], check=True, cwd=ROOT, env=env)
         for name in FILES:
             out = plugins / PLUGIN / name

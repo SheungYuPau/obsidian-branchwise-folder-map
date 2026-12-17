@@ -49,7 +49,7 @@ export function contains(root: Item, item: Item) {
   return root.index <= item.index && item.index < root.end;
 }
 
-function* sorted<T>(children: T[], compare: (a: T, b: T) => number): Generator<void, T[]> {
+export function* sorted<T>(children: T[], compare: (a: T, b: T) => number): Generator<void, T[]> {
   // Bound each synchronous sort even for a single very wide directory.
   const step = 512;
   if (children.length <= step) return children.sort(compare);

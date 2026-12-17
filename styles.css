@@ -1,4 +1,4 @@
-/* Scoped to the independent Folder Map view. */
+/* Scoped to the independent Branchwise Graph view. */
 .workspace-leaf-content .view-content.bf-container,
 .bf-container { padding: 0; overflow: hidden; min-height: 0; }
 .bf-map {
@@ -139,6 +139,7 @@
 .bf-map .bf-footer {
   gap: 8px;
   justify-content: space-between;
+  flex-wrap: wrap;
   padding: 8px 16px;
   color: var(--bf-sub);
   border-top: 1px solid var(--bf-rule);
@@ -316,3 +317,98 @@
   will-change: transform;
   pointer-events: none;
 }
+
+/* Free graph. Both reference and folder lines use the same visual weight. */
+.bf-map {
+  --bf-reference: #186bc5;
+  --bf-folder: #b64902;
+  --bf-virtual: #866c91;
+}
+.bf-map.bf-free {
+  font-size: 13px;
+}
+.theme-dark .bf-map { --bf-reference: #71b4ff; --bf-folder: #f49a64; --bf-virtual: #c6abd8; }
+.bf-map.bf-free .bf-stage { background-image: none; }
+.bf-map.bf-free .bf-toolbar { padding: 6px 12px; }
+.bf-map.bf-free .bf-brand { font-size: 14px; gap: 8px; }
+.bf-map.bf-free .bf-brand svg { width: 21px; height: 21px; }
+.bf-map.bf-free .bf-footer { justify-content: flex-start; flex-wrap: wrap; gap: 4px 16px; padding: 7px 14px; font-size: 12px; }
+.bf-map.bf-free .bf-status { margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 42%; }
+.bf-map .bf-legend { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; color: var(--bf-ink); }
+.bf-map .bf-legend > span { display: inline-flex; align-items: center; gap: 5px; }
+.bf-map .bf-legend span::before { content: ""; display: inline-block; width: 20px; border-block-start: 2px solid; opacity: .86; }
+.bf-map .bf-legend .bf-legend-reference::before { border-color: var(--bf-reference); }
+.bf-map .bf-legend .bf-legend-folder::before { border-color: var(--bf-folder); }
+.bf-map .bf-legend .bf-legend-virtual::before { border-color: var(--bf-virtual); border-style: solid none none; }
+.bf-map.bf-free .bf-name { font-size: 14px; }
+.bf-map.bf-free .bf-panel-header { padding: 5px 8px 5px 15px; }
+.bf-map .bf-settings-tabs { display: flex; padding: 6px 9px; border-bottom: 1px solid var(--bf-rule); }
+.bf-map .bf-settings-tabs button.bf-button { flex: 1; min-width: 0; padding-inline: 4px; }
+.bf-map.bf-free .bf-panel-body { padding: 11px 15px 24px; flex: 1 1 auto; }
+.bf-map.bf-free .bf-setting-heading { margin-top: 16px; margin-bottom: 6px; font-weight: 600; color: var(--bf-a); letter-spacing: .02em; }
+.bf-map.bf-free .bf-hint, .bf-map.bf-free .bf-meta { margin: 7px 0; }
+.bf-map .bf-setting, .bf-map .bf-setting-range, .bf-map .bf-setting-stack {
+  display: flex; min-height: 43px; align-items: center; gap: 6px;
+  cursor: pointer; justify-content: space-between; color: var(--bf-ink);
+}
+.bf-map .bf-setting { border-bottom: 1px solid var(--bf-rule); }
+.bf-map .bf-setting-range, .bf-map .bf-setting-stack { flex-direction: column; align-items: stretch; margin: 7px 0 10px; gap: 2px; }
+.bf-map .bf-setting-label { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.bf-map .bf-value { font-variant-numeric: tabular-nums; color: var(--bf-a); }
+.bf-map .bf-field {
+  width: 100%; min-width: 0; height: 40px; margin: 4px 0 0; padding: 7px 9px;
+  font: inherit; user-select: text; -webkit-user-select: text; color: var(--bf-ink);
+  background: var(--bf-page); border: 1px solid var(--bf-rule); border-radius: 8px; box-shadow: none;
+}
+.bf-map .bf-color-row { display: flex; align-items: center; gap: 5px; }
+.bf-map .bf-color-rule { padding: 8px 0; border-top: 1px solid var(--bf-rule); }
+.bf-map .bf-color-row .bf-field { margin: 0; flex: 1; }
+.bf-map .bf-color-row input.bf-color {
+  width: 40px; height: 40px; min-width: 40px; padding: 3px; background: var(--bf-soft);
+  border: 1px solid var(--bf-rule); border-radius: 8px; cursor: pointer;
+}
+.bf-map input.bf-switch[type=checkbox] {
+  appearance: none; -webkit-appearance: none; position: relative; margin: 0;
+  height: 22px; width: 38px; border-radius: 12px; border: none;
+  background: var(--bf-sub); cursor: pointer; flex: 0 0 auto; box-shadow: none;
+}
+.bf-map input.bf-switch[type=checkbox]:checked { background: var(--bf-primary); }
+.bf-map input.bf-switch[type=checkbox]::after {
+  content: ""; position: absolute; display: block; width: 16px; height: 16px;
+  background: white; border-radius: 50%; top: 3px; left: 3px;
+  transform: none; mask-image: none; -webkit-mask-image: none;
+}
+.bf-map input.bf-switch[type=checkbox]:checked::after { left: 19px; }
+.bf-map input.bf-range[type=range] {
+  width: 100%; height: 32px; margin: 0; min-width: 0; padding: 0;
+  accent-color: var(--bf-a); cursor: pointer; touch-action: pan-y;
+  appearance: auto; -webkit-appearance: auto; background: transparent;
+}
+.bf-map.bf-free input:focus-visible { outline: 2px solid var(--bf-focus); outline-offset: 1px; }
+.bf-map .bf-graph-row { display: flex; align-items: center; border-bottom: 1px solid var(--bf-rule); }
+.bf-map .bf-graph-row .bf-button:first-child { flex: 1; align-items: flex-start; flex-direction: column; gap: 3px; white-space: normal; padding-inline: 4px; min-width: 0; }
+.bf-map .bf-graph-row .bf-meta { margin: 0; color: var(--bf-a); }
+.bf-map .bf-graph-row .bf-path, .bf-map .bf-graph-row .bf-name { width: 100%; max-width: 100%; font-size: 13px; }
+.bf-map .bf-graph-row .bf-path { color: var(--bf-ink); }
+.bf-map.bf-free .bf-toast { pointer-events: none; width: max-content; }
+.bf-map.bf-free .bf-warning { font-size: 12px; padding: 4px 12px; line-height: 1.5; }
+.bf-map.bf-free.bf-narrow .bf-inspector { flex-basis: 48%; }
+.bf-map.bf-free.bf-short .bf-body { flex-direction: row; }
+.bf-map.bf-free.bf-short .bf-inspector { flex-basis: min(310px,65%); border-left: 1px solid var(--bf-rule); }
+.bf-map.bf-free.bf-short .bf-panel-header { padding-block: 2px; }
+.bf-map.bf-free.bf-phone .bf-toolbar { gap: 6px; padding-inline: 6px; }
+.bf-map.bf-free.bf-phone .bf-tools svg { display: block; }
+.bf-map.bf-free.bf-phone .bf-tools .bf-button-label { font-size: 12px; }
+.bf-map.bf-free.bf-phone .bf-tools { flex: 0 1 auto; }
+.bf-map.bf-free.bf-phone .bf-toolbar button.bf-button { padding-inline: 6px; min-width: 40px; }
+.bf-map.bf-free.bf-phone .bf-footer { padding: 6px 10px; font-size: 11px; gap: 2px 10px; }
+.bf-map.bf-phone .bf-legend { gap: 10px; }
+.bf-map.bf-phone .bf-legend span::before { width: 13px; }
+.bf-map.bf-free.bf-phone .bf-count { margin-left: auto; }
+@media (pointer:coarse) {
+  .bf-map.bf-free button.bf-button { min-height: 44px; }
+  .bf-map.bf-free .bf-setting { min-height: 45px; }
+}
+.bf-map:not(.bf-free).bf-phone .bf-toolbar .bf-extra { gap: 0; }
+.bf-map:not(.bf-free).bf-phone .bf-toolbar .bf-extra button.bf-button { min-width: 36px; padding-inline: 6px; }
+.bf-map:not(.bf-free).bf-tight .bf-tools button.bf-button { padding-inline: 2px; }
