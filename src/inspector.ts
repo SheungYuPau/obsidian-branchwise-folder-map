@@ -2,7 +2,6 @@ import {add, button, clearContent, icon, kindText, pages} from './dom.ts';
 import {consume, kinds, labels, pretty, summarize, type Edge, type Group, type Item, type Kind, type Links, type Summary} from './model.ts';
 import {blankOverlay, filtered, project, type Overlay} from './relations.ts';
 import type {Layout} from './layout.ts';
-
 interface Actions {
   pause(): Promise<void>;
   draw(view: Overlay): void;
@@ -18,7 +17,6 @@ interface Actions {
 }
 const PER_PAGE = 12;
 const tag = (node: Item) => node.parent ? node.path : '库根目录';
-
 export class Inspector {
   private host: HTMLElement;
   private actions: Actions;
@@ -34,7 +32,6 @@ export class Inspector {
   private groupPage = 0;
   private edgePage = 0;
   private projection = blankOverlay();
-
   constructor(host: HTMLElement, actions: Actions) {
     this.host = host;
     this.actions = actions;
@@ -70,7 +67,6 @@ export class Inspector {
     this.layout = layout;
     this.update();
   }
-
   private update() { void this.refresh().catch(this.actions.fail); }
   private async refresh() {
     const serial = ++this.serial;
@@ -114,7 +110,6 @@ export class Inspector {
         this.reset();
         actions.neighbors(item);
       }, 'link');
-
     if (item.parent) {
       const parent = item.parent;
       const up = button(body, '上一级 · ' + parent.title, 'parent', () => actions.select(parent), 'back');
@@ -127,7 +122,6 @@ export class Inspector {
       add(body, 'p', 'hint', '当前缓存没有与此项相关的已解析笔记引用。');
       return;
     }
-
     if (detail && item.folder) {
       const back = button(body, '返回分支汇总', 'back-groups', () => {
         this.detail = this.pair = undefined;

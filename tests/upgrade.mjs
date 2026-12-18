@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import {harness,openBrowser} from './browser-kit.mjs';
 import {simple,S} from './fixtures.mjs';
-
 const browser=await openBrowser();
 try {
   const version=process.argv[2];
@@ -26,7 +25,7 @@ try {
       assert.equal(identity.ribbon,identity.open);
       assert.equal(identity.locate,'在 Branchwise 关系图谱中定位当前笔记');
       assert.equal((await snapshot()).mode,'graph');
-      await page.waitForFunction(()=>!qa.map.frames);
+      await page.waitForFunction(()=>!qa.map.motion && !qa.map.frames);
       assert.equal((await snapshot()).edges,2);
       assert.equal((await snapshot()).count,3);
       await t.clickNode(S);
@@ -40,4 +39,3 @@ try {
   await t.end();
   console.log('PASS loaded, opened note, disabled and re-enabled with a browser API double',version);
 } finally {await browser.close();}
-

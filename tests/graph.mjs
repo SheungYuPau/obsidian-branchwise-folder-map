@@ -4,7 +4,6 @@ import {writeFile} from 'node:fs/promises';
 import {openBrowser,output,state} from './browser-kit.mjs';
 import {assertConnected,freezeEvidence,mapTest,recordStrokes} from './graph-kit.mjs';
 import {gallery,many,simple,S,T,U,Z} from './fixtures.mjs';
-
 const browser=await openBrowser();
 const report={browser:browser.version(),host:'Synthetic public API double',groups:[],strokes:[]};
 const pass=msg=>{console.log('PASS',msg);report.groups.push(msg);};
@@ -21,7 +20,6 @@ const openTest=async(data,options={})=>{
   assert.equal((await t.snapshot()).mode,'graph');
   return t;
 };
-
 async function continuous(touch,dark) {
   const t=await openTest(fixture(),{w:1200,h:750,touch,dark,dpr:touch?2:1});
   const {page,tick,settings,check,close,settle,drag,point,snapshot,activate}=t;
@@ -29,6 +27,10 @@ async function continuous(touch,dark) {
   assert.equal((await snapshot()).hierarchy,0);
   assert.equal((await snapshot()).fit,true);
   await settings();await check('hierarchy',true);await close();await settle();
+  // A manual pause provides a stationary control for verifying exact
+  // non-dragged coordinates. Automatic wake is covered separately.
+  await activate('simulate');
+  assert.equal((await snapshot()).prefs.paused,true);
   const base=await snapshot();
   assert.equal(base.hierarchy,28);assert.equal(base.edges,9);
   await t.image(dark?'free-dark':'free-overview');
@@ -51,7 +53,7 @@ async function continuous(touch,dark) {
   for (const [id,delta] of [[S,{x:90,y:60}],[folder('观察/海岸'),{x:-65,y:34}]]) {
     if (id!==S) {
       // Compare defaults without carrying the previous note's highlight into its parent.
-      if (touch) await page.touchscreen.tap(35,120); else await page.mouse.click(35,120);
+      if (touch) await page.touchscreen.tap(96,115); else await page.mouse.click(96,115);
       await tick();
     }
     const original=await assertConnected(t,id,null,dark);
@@ -95,7 +97,6 @@ async function continuous(touch,dark) {
   await t.end();
   pass((touch?'touch dark':'mouse light')+' · 5 move frames and release for note and folder, exact solid endpoints, immutable data, pins and camera');
 }
-
 async function desktop() {
   const t=await openTest(simple(),{w:1280,h:800});
   const {page,tick,activate,coords,snapshot,close,fingerprint,ready,check,settings,settle}=t;
@@ -204,7 +205,6 @@ async function filtering() {
   await close();await settle();await t.end();
   pass('all file toggles, tag search, hidden references stay hidden during drag, no phantom open/create, attachment, tag and missing drags, ordered color groups');
 }
-
 async function appearance() {
   const t=await openTest(fixture(),{w:1200,h:750,touch:true,dpr:2,dark:true});
   const {page,snapshot,settings,activate,check,fill,close,settle,point,fingerprint}=t;
@@ -229,7 +229,7 @@ async function appearance() {
   const small=await snapshot();assert.ok(small.labels<initial.labels);
   assert.equal(small.metrics.arrows,0);
   for(let i=0;i<12;i++)await activate('plus');
-  assert.ok((await snapshot()).metrics.font<=13);
+  assert.equal((await snapshot()).metrics.font,Math.round(11*(.78+.22*(await snapshot()).scale**.84)));
   assert.equal(await fingerprint(),before);
   await activate('fit');await settings(3);
   for (const [name,value] of [['center',55],['repel',66],['pull',32],['distance',156]]) {
@@ -240,23 +240,27 @@ async function appearance() {
   const slider=t.option('center');
   const rect=await slider.boundingBox();
   await page.touchscreen.tap(rect.x+rect.width*.78,rect.y+rect.height/2);await t.tick();
-  assert.notEqual((await snapshot()).prefs.center,55);
+  assert.equal((await snapshot()).prefs.center,55,'a track tap must not change a touch range');
+  await t.touch('touchStart',[{x:rect.x+rect.width*.4,y:rect.y+rect.height/2}]);
+  await t.touch('touchMove',[{x:rect.x+rect.width*.68,y:rect.y+rect.height/2}]);
+  await t.touch('touchEnd');
+  assert.ok((await snapshot()).prefs.center>55);
   await activate('restart-layout');await close();await settle();
   assert.ok((await snapshot()).fit);
+  await activate('simulate');assert.equal((await snapshot()).prefs.paused,true);
   await activate('simulate');assert.ok((await snapshot()).frames>0);
   await activate('simulate');assert.equal((await snapshot()).frames,0);
   await t.end();
   pass('arrows, adaptive text, visibility, opacity, fade, font, node size, line width, four forces, touch range, restart, pause and zoom invariance');
 }
-
 async function touchPriority() {
   const t=await openTest(simple(),{w:1200,h:750,touch:true,dpr:2});
   const {page,snapshot,touch,coords,activate,close,settings,check,point,tick,settle}=t;
   const original=await t.fingerprint();
   const before=await snapshot();
-  await touch('touchStart',[{x:55,y:160}]);
-  await touch('touchMove',[{x:97,y:187}]);
-  await touch('touchMove',[{x:138,y:205}]);
+  await touch('touchStart',[{x:85,y:160}]);
+  await touch('touchMove',[{x:127,y:187}]);
+  await touch('touchMove',[{x:168,y:205}]);
   await touch('touchEnd');
   let after=await snapshot();
   assert.ok(Math.abs(after.x-before.x-83)<1 && Math.abs(after.y-before.y-45)<1);
@@ -284,7 +288,7 @@ async function touchPriority() {
   assert.deepEqual(await point(S),fixed);
   assert.equal((await snapshot()).opened.length,0);
   assert.ok((await snapshot()).scale>before.scale*1.15);
-  await activate('fit');
+  await settle();await activate('fit');
   await t.clickNode(T);after=await snapshot();
   assert.equal(after.selected,T);assert.equal(after.opened.length,0);
   await activate('open-note');assert.deepEqual((await snapshot()).opened,[T]);
@@ -298,7 +302,7 @@ async function touchPriority() {
   for(const [width,height] of [[750,1200],[390,760],[320,640],[760,390],[800,530]]) {
     await page.setViewportSize({width,height});await tick();
     await settings();await settle();
-    const issues=await page.evaluate(()=>[...document.querySelectorAll('.bf-toolbar button,.bf-settings-tabs button,.bf-panel-header button')]
+    const issues=await page.evaluate(()=>[...document.querySelectorAll('.bf-toolbar button,.bf-section > button,.bf-panel-header button')]
       .filter(b=>{const r=b.getBoundingClientRect();return r.left<-.5 || r.right>innerWidth+.5 || r.width<35 || r.height<36;})
       .map(b=>b.dataset.command));
     assert.deepEqual(issues,[],'narrow control bounds at '+width);
@@ -308,7 +312,6 @@ async function touchPriority() {
   await t.end();
   pass('CDP touch · one-finger background pan, two-finger pinch starting on a node, node drag then pinch, cancelled press, tap and opt-in direct open, portrait/landscape');
 }
-
 async function updates() {
   const t=await openTest(simple(),{w:1100,h:700,touch:true});
   const {page,ready,settle,settings,check,close,point,activate,drag,snapshot}=t;
@@ -353,7 +356,6 @@ async function updates() {
   await t.end();
   pass('external folder rename with pins, metadata storm, unresolved target becoming a note, deletion, explicit error and recovery');
 }
-
 async function directedDrag() {
   const t=await openTest(fixture(),{w:1160,h:780,touch:true,dpr:2});
   const {page,tick,settings,check,close,settle,snapshot,drag,ready}=t;

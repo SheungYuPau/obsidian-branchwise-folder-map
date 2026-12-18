@@ -1,74 +1,61 @@
-# Branchwise Graph 1.1.0 · 关系图谱预发行验收
+# Branchwise Graph 1.2.0 候选验收
 
-**已验证安装包与离线 Chromium 中的插件交互。Android 和 Windows 客户端均未实测。** 本记录只使用合成文件和预设的 Obsidian 公开接口数据。设备上的安装、原生解析、WebView 触控、原生视图共存及运行速度都需要独立核对。
+本次核对的是本地候选及解压后的运行文件。所有笔记、目录、缓存与导航覆盖层均为合成样本。**没有在 Android、vivo 或 Windows 的原生 Obsidian 内运行候选。** 不把浏览器的帧间隔换算成手机帧率。没有读取任何私人附件或笔记，未使用核心图谱私有实现。
 
-| 项目 | 验收对象 |
+| 项目 | 记录 |
 | --- | --- |
-| 安装包 | `branchwise-folder-map-1.1.0.zip`，173,662 字节。仅含同名插件目录下的 `main.js`、`manifest.json`、`styles.css` |
-| SHA-256 | `13aad3f97d9703b7ff000403053a1ab6b76fdfa8ed07ec2236235128e15711d5` |
-| 原位升级 | 1.0.0「文件夹地图」→ 1.1.0 **Branchwise Graph**。插件 ID 为 `branchwise-folder-map`，视图类型为 `branchwise-folder-map-view`，命令 ID 为 `open` 和 `locate` |
-| 构建与 API | Node 24.24.0，Python 3.12，Obsidian 1.7.2 和 1.16.0 两套公开类型声明。最低版本 1.7.2，移动端与桌面共用一个包 |
-| 交互环境 | Chromium 148.0.7778.0，离线页面，鼠标、键盘、CDP 触控事件，模拟宿主。没有真实 Obsidian 进程参与。 |
-| 可查证文件 | 源码中的 `docs/SHA256SUMS.txt`、`docs/benchmarks.json`、`docs/platforms.json` 及 `tests/`。所有图片来自同一安装包的第一轮测试。 |
+| 上游 | [SheungYuPau/obsidian-branchwise-folder-map](https://github.com/SheungYuPau/obsidian-branchwise-folder-map/tree/0842442a807ef9841cb9e699a5dc17ccbc7e4937)，公开 1.1.0，提交 0842442a807ef9841cb9e699a5dc17ccbc7e4937 |
+| 基线复建 | 从该提交的公开文本文件复建，1.1.0 安装包 173,662 字节，SHA-256 为 13aad3f97d9703b7ff000403053a1ab6b76fdfa8ed07ec2236235128e15711d5，与已知整包及内部三份文件摘要一致。未取得完整 Git 历史，旧文档图片不在这项校验内 |
+| 本地候选 | branchwise-folder-map-1.2.0.zip，共 193,659 字节。保留分发目录、插件 ID branchwise-folder-map、视图 branchwise-folder-map-view、命令 open 与 locate |
+| 安装包 SHA-256 | cb8a8742709c0944934c8c27fee7ecd5b92f172f92999444774ba99ec74abdef |
+| 构建 | Node 24.19.0、npm 11.9.0、Python 3.12.14、esbuild 0.28.2、TypeScript 5.9.3。Obsidian 1.7.2 与 1.16.0 公开类型检查通过 |
+| 交互 | Linux 上的 Chromium 154.0.8037.57，离线、软件渲染、公开 API 模拟宿主，Playwright 和 CDP。真实客户端的缓存解析、宿主布局、触控、键盘和功耗另验 |
 
-## 入口与数据
+## 包、数据与交互
 
-两轮独立压力验收都在干净的临时样本库中解压上述 ZIP，校验 CRC、文件名和字节。每轮直接加载该目录的产物，从插件注册的命令、侧栏入口和当前笔记定位进入。卸载后对整个样本目录逐文件计算 SHA-256，与测试前一致。
+- 原版 26 项单元测试及原版 ZIP 压力套件通过。候选通过 28 项单元测试，包括持续位移超过旧步数时保持运行、单个快速节点打断安静期、同数目换边与无变化缓存。原有浏览器套件随新界面更新了点击和暂停语义，保留端点、相机、文件、容量与生命周期断言。
+- 从实包取出 manifest.json、main.js、styles.css 后检查了 11 组目录树行为和 10 组自由图行为。两种主题下用鼠标与触摸分别拖笔记及目录，记录每次 5 个中间位置和松手后的实际 Canvas 路径。两类边的端点、实线、宽度与同层透明度均一致。蓝色和橙色分别表达引用与真实层级，按密度或选中状态同步调整。密集图拖动时保护抽中的关联边。
+- 磁盘样本在拖动各位置及松手后比对摘要，另测外部替换、改名、16 MiB 文件和新浏览器上下文。清除安装后，非插件文件逐字节一致。测试库分别演练 1.0.0 → 1.2.0 → 1.0.0 与 1.1.0 → 1.2.0 → 1.1.0，再卸载，邻接插件与样本不变。未对真实用户库执行替换。
+- 右栏每次打开均有四个收起的标题，展开时只创建本组。测试包含点轨道、纵向滚动、横拖、指针取消、加减按钮、方向键、Home 和 End，圆形滑块中心与轨道中心误差小于 0.1 CSS 像素。把手拖至边缘、侧栏开关、旋转后分别进行控件中心命中检查与放大缩小点击。
+- 36 个状态下各连续观察 14 个动画帧，比较外层矩形、滚动位置、画布区域和像素尺寸、缩放条、绘制计数及 ResizeObserver 计数。包括 320×640、640×320、390×800、800×390、宽度阈值两边、导航覆盖与隐藏、宿主已有留白、目录树详情、拖动及缩放结束。模拟覆盖层高 84 CSS 像素，候选保守预留 88 加系统安全区并扣去宿主已有留白。实际浮条可能更高，隐藏时也可能留出额外空间。
 
-- **26 项自动测试**通过。覆盖无索引目录、2,400 层深链、空目录、重名、孤立、跨层、环、自引、重复、多重目标、丢失端点、筛选、聚类、四项力参数、坐标稳定性、着色和容量保护。
-- **自由图谱 10 组交互**通过。触屏默认点按选中，再点「打开笔记」。鼠标默认单击直开，Shift 单击或右键可看详情。模拟触控验证了拖节点、拖空白、从节点起始的双指缩放、拖动中加入第二根手指、取消及抬手不误开。触控与鼠标拖动阈值分别为 7 和 4 个 CSS 像素。
-- 逐项检查附件、标签、只显示已创建笔记、孤立文件、显示双链、层级线、文件筛选和分组优先级。关闭「只显示已创建笔记」后，按缓存目标原文归并空心虚拟节点。未解析项不可打开或创建。归属线不计作引用。测试还覆盖字号、文字开关、不透明度、淡出、节点大小、线宽、箭头及力场暂停与重启。
-- **目录树 11 组交互**通过。包括手动与一键展开、折叠、适应全图、缩放后布局和展开状态保持、文件夹汇总追到两端、当前笔记定位、搜索分页、跳转和错误恢复。小库分别开关自由图谱 8 次、目录树 12 次，检查关闭后的宿主监听器。
-- **外部更新**由测试程序原子替换并重命名临时笔记，再交给两个视图相应公开事件和缓存快照。核对旧路径消失、重名不串线、固定点映射、未解析目标转为已创建文件、删除和密集事件。另一个 16 MiB 合成文件保持哈希不变。插件只读目录与元数据，不加载其正文。同步程序和文件系统监视器未参与。
-- **升级与回退演练**使用校验过的原版 1.0.0 ZIP。在同一测试目录依次安装 1.0.0、替换为 1.1.0、还原备份 1.0.0、移出插件。每次在新浏览器宿主中校验名称、视图、命令、打开笔记、禁用与重新启用。回退和卸载后分别与原快照一致，包括合成的邻接插件标记文件。没有注册扩展名或替换原生图谱。真实客户端重启、快捷键保留及第三方插件共存尚未验收。
+## 闪动复现
 
-## 拖动中的双链与层级线
+同一脚本对两个版本分别运行。使用 2,000 个节点、4,000 条边、DPR 3，在固定相机位置关闭自动适应，切换 390×800 和 800×390。1.1.0 在特定倍率下，候选线条数反复跨过 3,200 条，警告出现使画布变矮，随即又因可见条数减少而隐藏。外层高度、纵向位置与滚动坐标保持不变。
 
-使用 19 篇合成笔记、10 个目录节点、9 对有向引用和 28 条父子线。浅色鼠标和深色触控分别拖动《潮汐》和「海岸」文件夹。记录真实 Canvas 的路径、描边、宽度、透明度和虚线数组。每个节点都在拖动前、行程 20%、40%、65%、85%、100% 及松手后检查。只核对终点无法发现中途断线。
+| 切换到 | 缩放 | 1.1.0 的画布高度和通知数 | 1.2.0 的结果 |
+| --- | --- | --- | --- |
+| 横屏 | 36.6% | 275 与 301 往复，1.2 秒内 72 条记录 | 2 条记录，稳定在 211 |
+| 竖屏 | 43.55% | 670 与 714 往复，1.2 秒内 74 条记录 | 2 条记录，稳定在 582 |
 
-- 《潮汐》的 6 条有向双链与 1 条层级线，以及「海岸」的 4 条层级线，在所有采样点保持端点，误差小于 0.001 个 CSS 像素。原始边、源、目标对象及计数保持一致。未拖动节点坐标保持不变。拖动不会改动图层开关，也未触发跳转。
-- 另测开启箭头的同层、跨层、入链、出链和反向边。从按下节点到松手收到的缓存变化，在松手后统一处理。关闭双链显示时，拖动不会让蓝线重现。3,400 篇的桌面总览专门检查了从悬停到按下、尚未移动、经过四个移动点及松手时所有已高亮的关联边。额外的同步测试在拖动 40% 时改名和删除，另测长按超过缓存合并窗口再移动。核对改名后的最终坐标、旧路径固定点清理和复用路径无残留。
-- 在独立的四篇笔记副本上，每次拖笔记和文件夹都重复五个移动点和一次松手检查，磁盘文件哈希与交给插件的缓存均保持不变。
-- 两类线与图例均为**实线**。自由图谱的基准线宽同为 1 CSS 像素，默认线条不透明度同为 0.86。倍率和高亮改变时对两类同时生效。下面给出默认透明度下合成到画布背景的计算值。细线抗锯齿、显示屏和自定义主题会影响肉眼观感。
+计数包括初次观察。另在固定视口中反复改变可见边数，候选画布高度保持不变。原因定位限于这组可复现场景，真机偶发整页滑动的其他触发条件仍未知。可将 MAP_BUNDLE 设为解压后的运行目录，执行 node tests/viewport.mjs 对照 [1.1.0 日志](viewport-1.1.0.json) 与 [1.2.0 日志](viewport-1.2.0.json)。记录末尾各列依次为画布高度、候选数、警告是否隐藏、外层纵向位置、外层高度和页面滚动量。
 
-| 主题和背景 | 蓝色双链 | 橙色层级线 | 对比度 蓝 / 橙 | OKLab 明度 蓝 / 橙 | 色度 蓝 / 橙 |
-| --- | --- | --- | --- | --- | --- |
-| 浅色 `#f7fafb` | `#186bc5` | `#b64902` | 3.94 / 4.02 | 0.589 / 0.596 | 0.139 / 0.139 |
-| 深色 `#172127` | `#71b4ff` | `#f49a64` | 5.94 / 5.90 | 0.691 / 0.699 | 0.115 / 0.111 |
+## 清晰度、字号与连续输入
 
-## 规模与停顿 · Scale and frame gaps
+- 关闭设置，在 390×800、DPR 3 下分别以 3.5% 和 5.2% 观察。矩阵覆盖 1,100 与 1,101 条边、3,500 与 3,501 个无边节点，以及 5,000 节点和 10,000 条边。十组画布均保持 3 倍像素密度，笔记用圆弧，已显示标签互不重叠。5,000 节点样本的有效画布为 390×582 CSS 像素，栅格为 1170×1746。详见 [3.5% 样图](device-pixels-35.png) 和 [5.2% 样图](device-pixels-52.png)。
+- 5.2% 起步双指放大再缩回，13 个 CDP 触摸移动样本中 11 次复用高分辨率帧，2 次为未变换的绘制。画布未降采样，复用比例约为 0.83–1.22，抽查点的实际变换误差小于 0.1 CSS 像素。触摸结束时清除变换，发送结束事件至两次动画回调约 48 毫秒，包含测试驱动开销。复用阶段仍可能有插值软化。以上记录没有测量每个硬件显示帧。
+- 同一手机尺寸另外派发 36 次合成滚轮输入。3.5% 和 5.2% 起步的帧间隔 P95 各为 23、27 毫秒，最后一次输入到确认精绘约为 150、149 毫秒，含 110 毫秒等待。双指测试和滚轮测试分开记录。
+- 深浅主题、聚焦与非聚焦各测 8 个倍率，默认为 96% 不透明度。按实际 Canvas 填色、透明度与主题底色计算的理论对比度为深色 13.6∶1、浅色 10.7∶1，未计入字形抗锯齿、叠线与屏幕特性。改为 37% 后核对了绘制值。基准字号 14 在 3.5%、100%、320% 时分别为 11、14、19 CSS 像素。标签密度随可用空间与阈值变化。
+- 另用独立脚本在 390×800、DPR 3 上读取加入文字填充前后的实际像素，保持底色与描边。每个主题各检查 16 种组合、116 次文字绘制。浅色时每次至少有 514 个像素与填充前的对比度达到 4.5∶1，深色时至少有 613 个。该数字随字体和字数变化，只说明抽样文字存在足够高反差的实心笔画，不能代替真机阅读体验。将 MAP_BUNDLE 指向安装包的解压目录，单独执行 node tests/pixels.mjs 复现[像素抽查](pixels.json)。读回像素会影响耗时，未将该探针插入计时测试。
+- 目录树测试覆盖 25%、29%、39%、59%、61%、120% 后回到 29%。中文长名在 29% 仍保留前后文字，图谱坐标中的节点框指纹不变，字宽未越界，没有空名称或单独省略号。5.2% 时保留选中项。极远视图与大库会省略部分名称。
+- 只有同机官方图谱的定性观察可作视觉参考。缺少同倍率、同数据和时间序列，未与官方实测速度比对，也没有依据推断官方内部算法。
 
-下表给出同一个 ZIP 两轮测试各项数值的最小值至最大值，时间单位为毫秒。最后一列取两轮全部测量阶段的单次最大帧间隔。设备像素比为 2，触控视口 1200 × 750 CSS 像素，软件渲染。4× 表示在 Chromium 中将 CPU 降速四倍。测试从目录与缓存已备好时开始，不含应用启动、磁盘索引和同步耗时。
+## 动态布局与性能边界
 
-| 模式 / Mode | 笔记 / Notes | CPU | 快照就绪或树打开 / Ready | 力场停止或树展开适配 / Settle or expand | 缩放帧距 p95 / Zoom | 最长帧距 / Worst |
+安静期后无连续绘制，拖动松手、改力场和相同边数换目标均能唤醒。手动暂停跨设置修改和图变更保持有效。模拟文档隐藏与隐藏标签页时，检查热度不变、绘制数零增长、无挂起动画帧、缓存事件合并，恢复后再处理。实际 Android 后台调度、温升与耗电未测。
+
+下表为 1200×750、DPR 2、自由图的单轮离线结果。CPU 4 倍降速由 CDP 模拟。每行 36 次连续滚轮输入，P95 是动画帧间隔，越小越好。可用时间指模型首次准备完毕，稳定时间从打开开始计至求解器休眠。两个版本的稳定条件不同。
+
+| 节点 / CPU | 首次可用 ms | 稳定 ms | 候选 P95 ms | 1.1.0 P95 ms | 候选最大间隔 ms | 末次输入到精绘 ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 自由图谱 Graph | 1,200 | 1× | 41.6–47.0 | 352.7–385.3 | 17.4–18.1 | 84.8 |
-| 自由图谱 Graph | 5,000 | 4× | 265.9–430.7 | 2,479.1–3,062.0 | 26.3 | 147.9 |
-| 自由图谱 Graph | 20,000 | 1× | 125.9–162.7 | 1,129.4–1,220.4 | 16.9–17.0 | 57.5 |
-| 目录树 Tree | 20,000 | 1× | 121.2–153.0 | 114.4–164.0 | 17.2–18.9 | 51.2 |
-| 目录树 Tree | 10,000 | 4× | 390.7–718.0 | 430.4–446.2 | 22.9–26.6 | 356.5 |
-| 根目录平铺 Flat tree | 6,000 | 4× | 635.0–1,010.0 | 451.3–466.8 | 22.7–25.9 | 247.5 |
+| 1,200 / 1× | 44.9 | 1090.3 | 24.9 | 17.3 | 36.5 | 148.0 |
+| 5,000 / 4× | 483.9 | 14883.9 | 150.3 | 31.2 | 183.1 | 362.1 |
+| 20,000 / 1× | 310.8 | 12253.6 | 96.7 | 18.4 | 101.4 | 203.8 |
 
-- 自由图谱的两项打开时间都从命令启动计起。第一项在首次观察到快照构建结束时记录，无法保证像素已经在屏幕上显示。第二项等力场迭代和动画帧结束。目录树的打开和展开分别计时。
-- 自由图谱缩放使用 36 个滚轮事件，目录树使用 42 个，每帧一个，随后各计两个动画帧。p95 是每轮帧间隔的第 95 百分位。自由图谱会复用预览帧，停止后另等约 125 毫秒的高清重绘，不计入缩放 p95。触控行为通过单独的 CDP 事件验证。**限速下观察到可察觉的卡顿**。低资源设备可先按路径缩小范围，暂停布局，再放大或查找局部。
-- 每篇笔记两条出边共三次引用。两万篇样本包含 40,000 个有向文件对和 60,000 次引用，全部笔记都存在。总览显示抽样提示并绘制 1,600 条线。放大后会提高预算到 3,200 或 6,000。选中节点优先，列表分页保留。实测选中最后一篇时局部屏外旁支被裁掉，四条关联边仍可见。目录树展开后为 20,313 个节点，含根与文件夹。
-- 每组大库自由图谱中途开关 3 次后完整重开和禁用。强制回收后对旧图谱、画布和图数据的三个弱引用均已释放。两万篇自由图谱 JavaScript 堆约从 7.1 MiB 升至 15.1 MiB，关闭后为 8.9 MiB，不含图形资源和宿主进程内存。每组大目录树另做 4 次开关。此项只覆盖所测生命周期。
-- **上限及退出**　自由图谱用 100,001 篇和 548 × 548 个有向连接单独触发容量保护。超过 100,000 候选节点或 300,000 连接，页面明确提示停止构图，可重新读取、筛选或关闭。已验证按路径筛选后恢复和错误页退出。目录树总节点含根，超限时停止显示。目录树超过 300,000 个有向文件对时保留完整结构并提示暂停双链。保护阈值并非设备性能承诺。错误页截图见源码 `docs/free-node-limit.png` 与 `docs/free-edge-limit.png`。
+**已知代价**。高分辨率和更多几何重画提高了大图的软件光栅开销。此轮降速和两万节点用例均有明显长帧，不能保证大库全程流畅。三种规模各检查 6 个拖动位置，关闭后受检图谱对象的弱引用均释放。目录树另测 20,000、10,000、6,000 个节点，缩放 P95 分别为 24.8、57.9、43.5 毫秒。自由图超过 100,000 个候选节点或 300,000 条边时给出恢复入口，目录树超过边限时保留目录，暂停双链。
 
-## 最短客户端复核
+[性能与路径记录](benchmarks.json) · [移动交互记录](mobile.json) · [安装文件摘要](SHA256SUMS.txt) · [运行设计](design.md) · [复现命令](../README.zh-CN.md#维护与复现) · [最短真机验收](release-1.2.0.md)
 
-1. 只用源码中 `sample-vault` 的独立副本。`观察/海岸/潮汐.md` 包含 `[[原理/引力|引力笔记]]` 和 `[从 Markdown 链接打开](../../原理/引力.md)`。`原理/引力.md` 反向引用一次。`图集/引力.md` 与 `随记/孤岛.md` 无引用。等待客户端索引完成。
-2. 从「打开 Branchwise 关系图谱」进入。核对四篇文件、两个不同的《引力》、2 个有向文件对和 3 次引用。打开文件夹层级线，拖动《潮汐》和「海岸」，中途和松手后确认实线连续。双指缩放、拖空白和点按打开后核对文件未变。
-3. 切到目录树，展开全部，缩放后核对层级。点根节点查看跨分支汇总，核对「观察 → 原理」只指向一对路径、两次引用。打开真实原生图谱，禁用、重启、再启用并回退，确认原生入口和文件均保留。
-4. 记录插件版本、客户端版本、大致规模和脱敏步骤。只分享最小合成样本，保留私人路径、真实笔记和配置的隐私。
+## English summary
 
-## English verification summary
-
-The same installation archive passed two complete offline browser runs. A mock public API supplied the synthetic vault and cache. Tests exercised the packaged code through the ribbon and commands, 26 model tests, ten graph groups, eleven tree groups, physical file replacement in a disposable copy, and a separate 1.0.0 → 1.1.0 → 1.0.0 → removal rehearsal. The previous version and a neighboring placeholder were restored byte for byte. No installer, sync service or native Obsidian parser ran in these tests.
-
-For both mouse and emulated touch, Canvas instrumentation checked five in-motion positions and release for a note with six directed references and a folder connection, then for a folder with four incident connections. Endpoints, counts and object identities remained intact. Both hues use solid lines with the same base width and opacity. Separate tests checked arrow tips, interrupted gestures, sustained mouse presses, mid-drag folder renames and deletions, delayed cache updates, hidden layers and unchanged sample hashes.
-
-The table reports two-run ranges in milliseconds and the single worst frame gap. Graph readiness tracks snapshot construction. Settle time includes the solver. Tree expansion is measured separately. Zoom p95 covers 36 graph or 42 tree wheel events and two frames, excluding the later high-quality redraw. CPU throttling produced visible stalls. Timings exclude indexing, native memory and sync. The 20,000-note graph kept all 40,000 directed pairs in memory and showed a 1,600-line sample at overview scale. Stress tests checked search, reopening, disposal and explicit capacity errors.
-
-**Native Android and Windows clients remain untested.** Use a fresh copy of `sample-vault` for the four-note check above. Confirm that the wiki and Markdown forms produce two forward occurrences and a single reverse occurrence in Obsidian itself. Confirm pinch takeover, compatibility with the built-in graph, restart and rollback before treating this as device evidence.
-
+The candidate was built from the specified public 1.1.0 source, whose deterministic installation ZIP matched the known hash. The full offline browser suite used a synthetic host and files extracted from the candidate. Both prior versions passed simulated upgrade and rollback. At DPR 3, tests covered steady 3.5% and 5.2% views, pinch projections, contrast and Chinese tree labels. A repeatable count-dependent resize loop stopped in both orientations. High-density rendering costs more on large CPU-rendered graphs, with long frames in the 4× throttle and 20,000-node runs. Native Android, Windows, power usage and the cause of any remaining host movement are open.

@@ -4,7 +4,6 @@ import {join, resolve} from 'node:path';
 import {chromium} from 'playwright-core';
 import {source} from './fixtures.mjs';
 import {installHost} from './host.mjs';
-
 const folder = resolve(process.env.MAP_BUNDLE || '.');
 const bundle = await readFile(join(folder,'main.js'),'utf8');
 const css = await readFile(join(folder,'styles.css'),'utf8');
@@ -13,14 +12,12 @@ assert.equal(manifest.id,'branchwise-folder-map');
 export const output = resolve(process.env.MAP_RESULTS || 'lab/results');
 await mkdir(output,{recursive:true});
 export const state = data => ({tree:source(data),name:data.name,resolved:data.resolved,tags:data.tags,unresolved:data.unresolved});
-
 export async function openBrowser() {
   return chromium.launch({
     executablePath: process.env.CHROMIUM_PATH || undefined,
     headless: true, args:['--disable-dev-shm-usage','--disable-gpu'],
   });
 }
-
 export async function harness(browser, data, {w=1280,h=800,touch=false,dpr=1,dark=false,mode="tree"}={}) {
   const context = await browser.newContext({
     viewport:{width:w,height:h},hasTouch:touch,isMobile:touch,deviceScaleFactor:dpr,locale:'zh-CN',

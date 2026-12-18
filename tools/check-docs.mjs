@@ -37,7 +37,7 @@ for (const lang of ['en','zh']) {
   const update = original.slice(0,original.indexOf(start)+start.length)+'\n'+lines.join('\n')+'\n'+original.slice(original.indexOf(end));
   if(process.argv.includes('--write')) await writeFile(file,update);
   else assert.equal(original,update,'Refresh the platform table with node tools/check-docs.mjs --write');
-  for(const str of ['Branchwise Graph','Branchwise 关系图谱','1.0.0','docs/release-1.1.0.md',manifest.id+'-'+manifest.version+'.zip',manifest.minAppVersion,'AGENTS.md','LICENSE','README'+(lang==='zh'?'':'.zh-CN')+'.md']) assert.ok(update.includes(str),file+' missing '+str);
+  for(const str of ['Branchwise Graph','Branchwise 关系图谱','1.0.0','docs/release-'+manifest.version+'.md',manifest.id+'-'+manifest.version+'.zip',manifest.minAppVersion,'AGENTS.md','LICENSE','README'+(lang==='zh'?'':'.zh-CN')+'.md']) assert.ok(update.includes(str),file+' missing '+str);
   for(const [,link] of update.matchAll(/\]\(([^)]+)\)/g)) {
     if (/^https?:|^#/.test(link)) continue;
     await access(decodeURIComponent(link.split('#')[0]));

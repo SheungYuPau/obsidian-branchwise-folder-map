@@ -28,7 +28,7 @@ for(const round of data.rounds) {
   assert.ok(round.force.every(r=>r.retainedAfterClose===0 && r.protectedFrames===6));
   assert.ok(round.tree.every(r=>r.visible>r.count && r.reopenCycles===4));
 }
-for(const file of ['CHANGELOG.md','docs/validation.md','docs/release-1.1.0.md']) {
+for(const file of ['CHANGELOG.md','docs/validation.md','docs/release-'+manifest.version+'.md']) {
   assert.ok((await text(file)).includes(manifest.version));
 }
 console.log('Verified the release evidence, package and all three runtime file hashes.');
@@ -66,3 +66,48 @@ for (const round of data.rounds) {
 const report=await text('docs/validation.md');
 assert.ok(report.includes(data.archiveSHA256));
 console.log('Verified both line types and the recorded intermediate drag frames.');
+// Keep the mobile report tied to the actual archive tested, including
+// independently sampled gesture frames and the post-gesture redraw.
+const mobile=JSON.parse(await text('docs/mobile.json'));
+assert.equal(mobile.archiveSHA256,data.archiveSHA256);
+assert.equal(mobile.browser,data.rounds.at(-1).browser);
+for(const zoom of [.035,.052]) {
+  const rows=mobile.quality.filter(r=>Math.abs(r.zoom-zoom)<1e-7);
+  assert.deepEqual(rows.map(r=>[r.count,r.edges]),[[550,1100],[550,1101],[3500,0],[3501,0],[5000,10000]]);
+  assert.ok(rows.every(r=>r.dpr===3 && r.clear && !r.crowded && r.arcs>=r.visible && !r.squares && r.labels>0));
+}
+assert.equal(mobile.pinch.length,13);
+assert.ok(mobile.pinch.some(f=>f.css) && mobile.pinch.some(f=>!f.css));
+assert.ok(mobile.pinch.every(f=>f.ratio===3 && f.delta<.1 && f.preview<=1.25 && f.preview>=.75));
+assert.equal(mobile.wheel.length,2);
+assert.ok(mobile.wheel.every(r=>r.frames===36 && r.finalFrameMs>0 && !r.css));
+assert.ok(mobile.sizes.length>=30 && mobile.sizes.every(r=>r.clear && !r.errors.length));
+for(const tag of ['tree-detail-29','tree-nav-hidden','visible-tab','drag-to-edge','host-already-inset',
+  'low-zoom-settings','low-zoom-pinch-release','low-zoom-pan-release','640/320/true','640/320/false']) {
+  assert.ok(mobile.sizes.some(r=>r.tag===tag),tag);
+}
+for(const dark of [true,false])for(const focus of [true,false]) {
+  const rows=mobile.contrast.filter(r=>r.dark===dark && r.focus===focus);
+  assert.equal(rows.length,8);
+  assert.ok(rows.every(r=>r.ratio>=7 && r.labels>0));
+  assert.ok(rows.at(-1).font>=rows[0].font+6);
+}
+assert.ok(mobile.tree.every(r=>!r.empty && !r.overlap && r.names.length));
+assert.ok(mobile.rest.length && mobile.rest.every(r=>!r.raf && !r.draws && r.heat===r.after && r.pending));
+assert.ok(!mobile.inactive.raf && !mobile.inactive.draws && mobile.inactive.pending);
+for(const version of ['1.1.0',manifest.version]) {
+  const observed=JSON.parse(await text('docs/viewport-'+version+'.json'));
+  assert.equal(observed.version,version);
+  assert.equal(observed.cases.length,2);
+  if(version===manifest.version)assert.ok(observed.cases.every(r=>r.records>0 && r.records<10));
+}
+console.log('Verified mobile rendering, input, visibility and viewport evidence.');
+const pixels=JSON.parse(await text('docs/pixels.json'));
+assert.equal(pixels.browser,mobile.browser);
+assert.deepEqual(pixels.themes.map(r=>r.dark),[false,true]);
+for(const theme of pixels.themes) {
+  assert.equal(theme.settings,16);
+  assert.equal(theme.rows.length,theme.settings);
+  assert.ok(theme.rows.every(r=>r.labels>0 && r.ink>0 && r.peak>7));
+}
+console.log('Verified the separate Canvas glyph pixel sample.');

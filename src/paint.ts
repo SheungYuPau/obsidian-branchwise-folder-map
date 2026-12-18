@@ -2,7 +2,6 @@ import {edgeAlpha, edgeTheme} from './edge-theme.ts';
 import {candidates, height, width, type Bounds, type Box, type Camera, type Layout, type Line, type Point} from './layout.ts';
 import type {Overlay, Arrow} from './relations.ts';
 import {route, caption, type Barrier} from './routes.ts';
-
 type Ctx = CanvasRenderingContext2D;
 const FONT = 'system-ui, "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
 const light = {
@@ -31,18 +30,22 @@ function rounded(ctx: Ctx, x: number, y: number, w: number, h: number, radius: n
   ctx.closePath();
 }
 function text(ctx: Ctx, label: string, available: number) {
-  if (available <= 6) return '';
   if (ctx.measureText(label).width <= available) return label;
+  // Retain a distinguishing suffix for long, similarly prefixed note names.
+  // Never substitute a standalone ellipsis for the only visible character.
   const chars = Array.from(label);
+  const shorten = (n:number) => {
+    const tail=Math.min(3,Math.floor(n/3));
+    return chars.slice(0,n-tail).join('')+'…'+(tail ? chars.slice(-tail).join('') : '');
+  };
   let lo = 0, hi = chars.length;
   while (lo + 1 < hi) {
     const mid = (hi + lo) >>> 1;
-    if (ctx.measureText(chars.slice(0, mid).join('') + '…').width <= available) lo = mid;
+    if (ctx.measureText(shorten(mid)).width <= available) lo = mid;
     else hi = mid;
   }
-  return chars.slice(0, lo).join('') + '…';
+  return lo ? shorten(lo) : chars[0] || '';
 }
-
 function inView(box: Box, v: Bounds) {
   return box.x + box.w / 2 >= v.left && box.x - box.w / 2 <= v.right &&
          box.y + box.h / 2 >= v.top && box.y - box.h / 2 <= v.bottom;
@@ -65,7 +68,7 @@ function compact(ctx: Ctx, b: Box, p: Palette, scale: number) {
   ctx.fillStyle = b.item.parent ? color(p, b.item.branch) : p.root;
   const isFolder = b.item.folder;
   if (scale > 0.13) {
-    const w = b.w, h = Math.max(3 / scale, b.h * 0.82);
+    const w = b.w, h = b.h;
     rounded(ctx, b.x - w / 2, b.y - h / 2, w, h, 10);
     ctx.globalAlpha = isFolder ? 0.96 : 0.8;
     ctx.strokeStyle = ctx.fillStyle;
@@ -80,7 +83,6 @@ function compact(ctx: Ctx, b: Box, p: Palette, scale: number) {
   ctx.globalAlpha = isFolder ? 0.93 : 0.53;
   ctx.fillRect(b.x - w / 2, b.y - h / 2, w, h);
 }
-
 export interface Overview {
   image: HTMLCanvasElement;
   scale: number;
@@ -111,7 +113,6 @@ export function* overview(doc: Document, layout: Layout, isDark: boolean): Gener
   }
   return {image, scale, layout, dark: isDark};
 }
-
 interface Label extends Bounds { box: Box }
 export interface Scene {
   layout: Layout;
@@ -121,8 +122,8 @@ export interface Scene {
   overlay: Overlay;
   dark: boolean;
   overview?: Overview | null;
+  dock: Bounds;
 }
-
 function detailed(ctx: Ctx, b: Box, p: Palette, k: number, scene: Scene) {
   const {item, x, y, w, h} = b;
   const left = x - w / 2;
@@ -175,9 +176,13 @@ function detailed(ctx: Ctx, b: Box, p: Palette, k: number, scene: Scene) {
     }
     const count = String(item.notes);
     ctx.font = '600 ' + Math.max(12, 9.5 / k) + 'px ' + FONT;
-    ctx.fillText(count, left + w - 12 - ctx.measureText(count).width, y);
     tx = left + 42;
-    available = w - 64 - ctx.measureText(count).width;
+    available = w - 54;
+    const countWidth=ctx.measureText(count).width;
+    if (available-countWidth-10 > 52/k) {
+      ctx.fillText(count, left + w - 12 - countWidth, y);
+      available -= countWidth+10;
+    }
   } else {
     ctx.fillStyle = c;
     rounded(ctx, left + 12, y - 6, 4, 12, 2); ctx.fill();
@@ -185,10 +190,12 @@ function detailed(ctx: Ctx, b: Box, p: Palette, k: number, scene: Scene) {
     available = w - 34;
   }
   ctx.fillStyle = ink;
-  ctx.font = (item.folder ? '600 ' : '450 ') + Math.max(item.folder ? 15 : 14, 11.5 / k) + 'px ' + FONT;
-  ctx.fillText(text(ctx, item.title, available), tx, y);
+  const size = Math.max(item.folder ? 15 : 14, 11.5 / k);
+  ctx.font = (item.folder ? '600 ' : '450 ') + size + 'px ' + FONT;
+  if (ctx.measureText(item.title).width>available)
+    ctx.font = (item.folder ? '600 ' : '450 ') + Math.max(10.5/k,size*0.88) + 'px ' + FONT;
+  ctx.fillText(text(ctx, item.title, available), tx, y, available);
 }
-
 function arrow(ctx: Ctx, camera: Camera, a: Arrow, p: Palette, barriers: Barrier[]) {
   const k = camera.scale, s = camera.toScreen(a.from), t = camera.toScreen(a.to);
   const dx = t.x - s.x, dy = t.y - s.y, dist = Math.hypot(dx, dy);
@@ -237,7 +244,6 @@ function arrow(ctx: Ctx, camera: Camera, a: Arrow, p: Palette, barriers: Barrier
     ctx.fillText(str, label.x, label.y);
   }
 }
-
 export class Renderer {
   canvas: HTMLCanvasElement;
   camera: Camera;
@@ -245,7 +251,6 @@ export class Renderer {
   labels: Label[] = [];
   ratio = 1;
   private backdrop?: HTMLCanvasElement;
-  private sparse = false;
   constructor(canvas: HTMLCanvasElement, camera: Camera) {
     this.canvas = canvas;
     this.camera = camera;
@@ -255,8 +260,8 @@ export class Renderer {
   }
   size(w: number, h: number) {
     this.camera.resize(w, h);
-    const dpr = this.sparse ? 1 : this.canvas.ownerDocument.defaultView!.devicePixelRatio || 1;
-    this.ratio = Math.min(2, dpr, Math.sqrt(4_000_000 / (w * h)), 4096 / Math.max(w, h));
+    const dpr = this.canvas.ownerDocument.defaultView!.devicePixelRatio || 1;
+    this.ratio = Math.min(3, dpr, Math.sqrt(4_000_000 / (w * h)), 4096 / Math.max(w, h));
     const pw = Math.max(1, Math.round(w * this.ratio)), ph = Math.max(1, Math.round(h * this.ratio));
     if (this.canvas.width !== pw) this.canvas.width = pw;
     if (this.canvas.height !== ph) this.canvas.height = ph;
@@ -274,11 +279,6 @@ export class Renderer {
     const {ctx, camera} = this;
     const {layout, overview: cache} = scene;
     const k = camera.scale, p = palette(scene.dark), view = camera.worldBounds();
-    const sparse = k < 0.60 && layout.boxes.length >= 2400;
-    if (sparse !== this.sparse) {
-      this.sparse = sparse;
-      this.size(camera.w, camera.h);
-    }
     const ratio = this.ratio;
     this.clear(true);
     ctx.setTransform(ratio * k, 0, 0, ratio * k, ratio * camera.x, ratio * camera.y);
@@ -310,7 +310,7 @@ export class Renderer {
     }
     ctx.globalAlpha = 1;
     if (scene.overlay.arrows.length) {
-      const barriers: Barrier[] = [{left:camera.w-166,top:camera.h-62,right:camera.w,bottom:camera.h}];
+      const barriers: Barrier[] = [scene.dock];
       if (!cached && k >= 0.3 && scene.overlay.arrows.length <= 16) {
         for (const b of subset) {
           if (!inView(b,view)) continue;
@@ -325,7 +325,7 @@ export class Renderer {
     }
     if (tiny) {
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      this.drawLabels(scene, p, cached ? layout.folders : subset);
+      this.drawLabels(scene, p, cached ? (k>=0.23 ? candidates(layout,view) : layout.folders) : subset);
     } else {
       // Text stays readable even when no collision-free curve exists.
       ctx.setTransform(ratio * k, 0, 0, ratio * k, ratio * camera.x, ratio * camera.y);
@@ -335,7 +335,10 @@ export class Renderer {
   private drawLabels(scene: Scene, p: Palette, subset: Box[]) {
     const {ctx, camera, labels} = this, {layout} = scene;
     const k = camera.scale;
-    const maxLabels = Math.max(8, Math.min(128, Math.floor(camera.w * camera.h / 4000)));
+    // At usable zooms the card projection is the text boundary. No text
+    // measurement feeds layout. Only overview landmarks use floating badges.
+    const inside=k>=0.23;
+    const maxLabels = inside ? 1400 : Math.max(8, Math.min(128, Math.floor(camera.w * camera.h / 4000)));
     const seen = new Set<Box>();
     const attempt = (b?: Box, force = false) => {
       if (!b || seen.has(b) || labels.length >= maxLabels) return;
@@ -343,6 +346,31 @@ export class Renderer {
       const root = !b.item.parent, focus = scene.selected === b.item.path, peer = scene.overlay.peers.has(b.item);
       const pos = camera.toScreen(b);
       if (pos.x < -8 || pos.y < -8 || pos.x > camera.w + 8 || pos.y > camera.h + 8) return;
+      if (inside) {
+        const w=b.w*k, h=b.h*k;
+        const available=w-Math.min(9,w*0.13);
+        const size=Math.min(h*0.88,root?15:b.item.folder?13:12,Math.max(9,4+k*20)+(b.item.folder?1:0));
+        const weight=b.item.folder ? '600 ' : '500 ';
+        ctx.font=weight+size+'px '+FONT;
+        if (size>9 && ctx.measureText(b.item.title).width>available)
+          ctx.font=weight+Math.max(9,size*0.89)+'px '+FONT;
+        const name=text(ctx,b.item.title,available);
+        const left=pos.x-w/2, top=pos.y-h/2;
+        ctx.save();
+        ctx.beginPath(); ctx.rect(left,top,w,h); ctx.clip();
+        rounded(ctx,left,top,w,h,Math.min(6,h/3));
+        ctx.fillStyle=root ? p.root : b.item.folder ? p.fills[b.item.branch%p.fills.length] : p.background;
+        ctx.fill();
+        ctx.lineWidth=focus||peer ? 2 : 1;
+        ctx.strokeStyle=focus?p.accent:peer?p.link:color(p,b.item.branch);
+        ctx.stroke();
+        ctx.fillStyle=root?'#ffffff':p.ink;
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText(name,pos.x,pos.y,available);
+        ctx.restore();
+        labels.push({left,top,right:left+w,bottom:top+h,box:b});
+        return;
+      }
       const size = root ? 14 : b.item.folder ? 12 : 11;
       ctx.font = (b.item.folder ? '600 ' : '450 ') + size + 'px ' + FONT;
       const name = text(ctx, b.item.title, root ? 145 : force || b.item.level === 1 ? 113 : Math.max(54, b.w * k - 13));
@@ -376,7 +404,7 @@ export class Renderer {
       if (subset === layout.folders && k < 0.12 && b.item.level > 1) break;
       if (b.item.folder && (b.item.level <= 1 || k >= 0.12)) attempt(b);
     }
-    if (k >= 0.37 || layout.boxes.length < 36) {
+    if (inside || layout.boxes.length < 36) {
       for (const b of subset) {
         if (labels.length >= maxLabels) break;
         if (!b.item.folder) attempt(b);

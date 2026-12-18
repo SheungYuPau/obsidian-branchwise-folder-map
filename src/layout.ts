@@ -1,5 +1,4 @@
 import {ROOT, type Item, type Tree} from './model.ts';
-
 export interface Point {x: number; y: number}
 export interface Bounds {left: number; top: number; right: number; bottom: number}
 export interface Box extends Point {
@@ -40,7 +39,6 @@ export const card = (box: Box) => rect(box, box.w, box.h);
 const TILE = 768;
 const GAP = 72;
 const ROW = 14;
-
 interface Column {width: number; height: number; entries: Measure[]; gap: number}
 interface Pack {width: number; height: number; columns: Column[]}
 interface Measure {
@@ -61,7 +59,6 @@ function make(item: Item): Measure {
   const h = !item.parent ? 58 : item.folder ? 48 : 38;
   return {item, w, h, width: w, height: h, children: []};
 }
-
 /** Pack adjacent subtrees into columns. Each extra column shares a bus above
  * the children, so connectors never cross a card or imply a note-to-note edge. */
 function* pack(children: Measure[]): Generator<void, Pack | undefined> {
@@ -93,7 +90,6 @@ function* pack(children: Measure[]): Generator<void, Pack | undefined> {
   }
   return {width, height: height + (columns.length > 1 ? 40 : 0), columns};
 }
-
 /** Deterministic, iterative layout. Viewport size and zoom are not inputs. */
 export function* arrange(tree: Tree, expanded: ReadonlySet<string>): Generator<void, Layout> {
   const visible: Measure[] = [];
@@ -143,7 +139,6 @@ export function* arrange(tree: Tree, expanded: ReadonlySet<string>): Generator<v
     }
     if (++work % 256 === 0) yield;
   }
-
   const root = visible[0];
   const bounds = {left: -root.w / 2 - (root.left?.width ?? 0), right: root.w / 2 + (root.right?.width ?? 0),
                   top: -root.height / 2, bottom: root.height / 2};
@@ -207,7 +202,6 @@ export function* arrange(tree: Tree, expanded: ReadonlySet<string>): Generator<v
   }
   return {bounds, boxes, byPath, lines, folders, tiles};
 }
-
 export function candidates(layout: Layout, bounds: Bounds): Box[] {
   const x1 = Math.floor((bounds.left - 120) / TILE), x2 = Math.floor((bounds.right + 120) / TILE);
   const y1 = Math.floor((bounds.top - 32) / TILE), y2 = Math.floor((bounds.bottom + 32) / TILE);
@@ -219,7 +213,6 @@ export function candidates(layout: Layout, bounds: Bounds): Box[] {
   }
   return out;
 }
-
 export class Camera {
   x = 0;
   y = 0;

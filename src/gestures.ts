@@ -7,15 +7,15 @@ export type Drag = {move(p: Point): void; end(): void};
 
 export interface GestureEvents {
   press?(): void;
+  release?(): void;
   grab?(p: Point, touch: boolean): Drag | undefined;
-  change(): void;
+  change(source?: 'wheel'): void;
   tap(p: Point, touch: boolean, inspect: boolean): void;
   hover(p?: Point): void;
 }
-
 /** Gesture state is isolated from layout and selection. One pointer after a
  * pinch may continue to pan but its release can never become a click. */
-export function bindGestures(canvas: HTMLCanvasElement, camera: Camera, events: GestureEvents) {
+export function bindGestures(canvas: HTMLCanvasElement, camera: Camera, events: GestureEvents, surface: HTMLElement = canvas) {
   const win = canvas.ownerDocument.defaultView!;
   const touches = new Map<number, Point>();
   let start: Point | undefined;
@@ -27,12 +27,13 @@ export function bindGestures(canvas: HTMLCanvasElement, camera: Camera, events: 
     drag = undefined;
   };
   const point = (e: MouseEvent): Point => {
-    const r = canvas.getBoundingClientRect();
+    const r = surface.getBoundingClientRect();
     return {x: e.clientX - r.left, y: e.clientY - r.top};
   };
   const reset = () => {
     release();
     touches.clear();
+    events.release?.();
     moved = false;
     start = undefined;
     canvas.classList.remove('bf-dragging');
@@ -53,7 +54,7 @@ export function bindGestures(canvas: HTMLCanvasElement, camera: Camera, events: 
       moved = true;
     }
     touches.set(e.pointerId, p);
-    try { canvas.setPointerCapture(e.pointerId); } catch { /* interrupted pointer */ }
+    try { surface.setPointerCapture(e.pointerId); } catch { /* interrupted pointer */ }
   };
   const move = (e: PointerEvent) => {
     const prev = touches.get(e.pointerId);
@@ -98,29 +99,28 @@ export function bindGestures(canvas: HTMLCanvasElement, camera: Camera, events: 
     e.stopPropagation();
     events.hover();
     if (touches.size) return;
-    events.press?.();
     const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? camera.h : 1);
     camera.zoom(Math.exp(Math.max(-0.55, Math.min(0.55, -delta * (e.ctrlKey ? 0.007 : 0.0022)))), point(e));
-    events.change();
+    events.change('wheel');
   };
   const leave = () => { if (!touches.size) events.hover(); };
-  canvas.addEventListener('pointerdown', down);
-  canvas.addEventListener('pointermove', move);
-  canvas.addEventListener('pointerup', up);
-  canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('lostpointercapture', up);
-  canvas.addEventListener('pointerleave', leave);
-  canvas.addEventListener('wheel', wheel, {passive: false});
+  surface.addEventListener('pointerdown', down);
+  surface.addEventListener('pointermove', move);
+  surface.addEventListener('pointerup', up);
+  surface.addEventListener('pointercancel', up);
+  surface.addEventListener('lostpointercapture', up);
+  surface.addEventListener('pointerleave', leave);
+  surface.addEventListener('wheel', wheel, {passive: false});
   win.addEventListener('blur', reset);
   return () => {
     win.removeEventListener('blur', reset);
-    canvas.removeEventListener('pointerdown', down);
-    canvas.removeEventListener('pointermove', move);
-    canvas.removeEventListener('pointerup', up);
-    canvas.removeEventListener('pointercancel', up);
-    canvas.removeEventListener('lostpointercapture', up);
-    canvas.removeEventListener('pointerleave', leave);
-    canvas.removeEventListener('wheel', wheel);
+    surface.removeEventListener('pointerdown', down);
+    surface.removeEventListener('pointermove', move);
+    surface.removeEventListener('pointerup', up);
+    surface.removeEventListener('pointercancel', up);
+    surface.removeEventListener('lostpointercapture', up);
+    surface.removeEventListener('pointerleave', leave);
+    surface.removeEventListener('wheel', wheel);
     reset();
   };
 }

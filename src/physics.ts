@@ -2,7 +2,6 @@ import type {Bounds, Point} from './layout.ts';
 import type {Forces, Network, Vertex} from './network.ts';
 
 const golden = Math.PI * (3 - Math.sqrt(5));
-
 export function extent(vertices: Iterable<Point>): Bounds {
   let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
   for (const v of vertices) {
@@ -12,7 +11,6 @@ export function extent(vertices: Iterable<Point>): Bounds {
   return left === Infinity ? {left:-50,right:50,top:-50,bottom:50} :
     {left:left-24, right:right+24, top:top-28, bottom:bottom+36};
 }
-
 /** Seed only new points, preserving existing positions during a cache refresh.
  * A folder is a soft attractor to its members' moving mean, never a graph edge. */
 export function* seed(vertices: Vertex[], grouped: boolean, restart = false): Generator<void, void> {
@@ -44,7 +42,6 @@ export function* seed(vertices: Vertex[], grouped: boolean, restart = false): Ge
     v.vx = v.vy = 0;
   }
 }
-
 interface Quad {
   cx: number; cy: number; span: number;
   x: number; y: number; mass: number;
@@ -54,7 +51,6 @@ interface Quad {
 function cell(cx: number, cy: number, span: number): Quad {
   return {cx, cy, span, x:0, y:0, mass:0, members:[]};
 }
-
 /** Iterative Barnes–Hut tree. Small coincident buckets use a stable separation
  * direction. Large degenerate buckets collapse to their aggregate mass. */
 function* buildCells(vertices: Vertex[]): Generator<void,Quad> {
@@ -88,12 +84,51 @@ function* buildCells(vertices: Vertex[]): Generator<void,Quad> {
   }
   return root;
 }
-
-export function duration(graph: Network) {
-  const cost = graph.vertices.length + graph.edges.length * 0.35;
-  return cost < 300 ? 96 : cost < 1500 ? 60 : cost < 5000 ? 30 : cost < 20000 ? 14 : 8;
+/** Cooling is only a damping schedule. Rest requires *measured* low motion
+ * for several complete steps, including the fastest unfixed vertex. */
+export class Relaxation {
+  heat = 1;
+  private quiet = 0;
+  private decay: number;
+  constructor(graph: Network) {
+    // Spend fewer iterations at high heat on very large networks.
+    const cost = graph.vertices.length + graph.edges.length * 0.35;
+    this.decay = cost < 300 ? 0.955 : cost < 4000 ? 0.91 : 0.85;
+  }
+  settled(vertices: Vertex[], scale: number) {
+    let sum = 0, peak = 0, count = 0;
+    for (const v of vertices) {
+      if (v.fixed) continue;
+      const d = v.vx*v.vx + v.vy*v.vy;
+      sum += d;
+      peak = Math.max(peak,d);
+      count++;
+    }
+    if (!Number.isFinite(sum)) throw Error('布局数值异常，请重新布局。');
+    this.heat *= this.decay;
+    // Clamp the observation scale so extreme zoom cannot end the solver
+    // prematurely, or keep it working on imperceptible subpixel motion.
+    const px = Math.max(0.08,Math.min(2,scale));
+    const still = !count || (sum*px*px < count*0.09**2 && peak*px*px < 0.45**2);
+    this.quiet = still ? this.quiet+1 : 0;
+    return this.quiet>=5;
+  }
 }
 
+/** Ignore cache notifications that only replaced object identities. */
+export function layoutChanged(before: Network | undefined, after: Network) {
+  if (!before || before.vertices.length!==after.vertices.length || before.edges.length!==after.edges.length)
+    return true;
+  for (const v of after.vertices) {
+    const old=before.byId.get(v.id);
+    if (!old || old.group!==v.group || old.fixed!==v.fixed) return true;
+  }
+  return after.edges.some((edge,i)=>{
+    const old=before.edges[i];
+    return old.source.id!==edge.source.id || old.target.id!==edge.target.id ||
+      old.kind!==edge.kind || old.count!==edge.count;
+  });
+}
 /** A discarded step has no effect on coordinates. Compute forces cooperatively,
  * then integrate a whole step atomically so a pinch can stop the motion safely. */
 export function* step(graph: Network, f: Forces, heat: number): Generator<void,void> {

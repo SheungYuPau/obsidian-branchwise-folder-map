@@ -48,7 +48,6 @@ function order(a: Source, b: Source): number {
 export function contains(root: Item, item: Item) {
   return root.index <= item.index && item.index < root.end;
 }
-
 export function* sorted<T>(children: T[], compare: (a: T, b: T) => number): Generator<void, T[]> {
   // Bound each synchronous sort even for a single very wide directory.
   const step = 512;
@@ -73,7 +72,6 @@ export function* sorted<T>(children: T[], compare: (a: T, b: T) => number): Gene
   }
   return runs[0];
 }
-
 export function* buildTree(source: Source, name: string, limit = NODE_LIMIT): Generator<void, Tree> {
   if (!source.children) throw Error('无法读取库目录，请刷新。');
   const nodes: Item[] = [];
@@ -118,11 +116,9 @@ export function* buildTree(source: Source, name: string, limit = NODE_LIMIT): Ge
   }
   return {root: nodes[0], nodes, byPath};
 }
-
 export function emptyLinks(warning?: string): Links {
   return {edges: [], incident: new Map(), count: 0, warning};
 }
-
 export function* buildLinks(tree: Tree, resolved: Resolved, limit = EDGE_LIMIT): Generator<void, Links> {
   const links = emptyLinks();
   const index = (node: Item, edge: Edge) => {
@@ -161,7 +157,6 @@ export function* buildLinks(tree: Tree, resolved: Resolved, limit = EDGE_LIMIT):
   }
   return links;
 }
-
 export const kinds = ['cross', 'out', 'in', 'inside', 'self'] as const;
 export type Kind = typeof kinds[number];
 export const labels = {cross: '跨分支', out: '出链', in: '入链', inside: '同分支', self: '自引'};
@@ -188,7 +183,6 @@ function childUnder(scope: Item, node: Item) {
   }
   return scope.children[lo];
 }
-
 /**
  * Inside a folder, group by its direct children. Outside, use the endpoint's
  * real containing folder (or a root note). Never add edges to the source graph.
@@ -233,7 +227,6 @@ export function* summarize(scope: Item, links: Links): Generator<void, Summary> 
   }
   return {scope, groups, total, count, stats};
 }
-
 export function renamePath(path: string, old: string, next: string): string {
   return old && (path === old || path.startsWith(old + '/')) ? next + path.slice(old.length) : path;
 }
@@ -241,7 +234,6 @@ export function renamePath(path: string, old: string, next: string): string {
 export function ancestors(item: Item, into: Set<string>) {
   for (let p = item.parent; p; p = p.parent) into.add(p.path);
 }
-
 export function* matchPaths(tree: Tree, input: string): Generator<void, Item[]> {
   const term = input.trim().toLowerCase().replace(/\\/g, '/');
   if (!term) return [];
@@ -255,7 +247,6 @@ export function* matchPaths(tree: Tree, input: string): Generator<void, Item[]> 
   }
   return exact.concat(titles, paths);
 }
-
 /** Cooperative runner. A superseded operation cannot publish a partial result. */
 export async function consume<T>(generator: Generator<void, T>, active: () => boolean,
                                   pause: () => Promise<void>, budget = 7): Promise<T | undefined> {

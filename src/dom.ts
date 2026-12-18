@@ -1,5 +1,6 @@
 const icons = {
   network: 'M9 6A3 3 0 1 1 3 6A3 3 0 1 1 9 6 M21 11A3 3 0 1 1 15 11A3 3 0 1 1 21 11 M11 19A3 3 0 1 1 5 19A3 3 0 1 1 11 19 M9 7L15 10 M16 13L10 17 M6 9L8 16',
+  grip: 'M6 9H18 M6 15H18',
   settings: 'M4 6H11 M15 6H20 M4 12H6 M10 12H20 M4 18H13 M17 18H20 M11 4V8H15V4Z M6 10V14H10V10Z M13 16V20H17V16Z',
   pin: 'M8 4H16L15 6V11L18 14V15H6V14L9 11V6Z M12 15V21',
   pause: 'M8 5V19 M16 5V19',
@@ -25,7 +26,6 @@ const icons = {
   map: 'M3 6L9 3L15 6L21 3V18L15 21L9 18L3 21Z M9 3V18 M15 6V21',
 };
 export type Icon = keyof typeof icons;
-
 export function add<K extends keyof HTMLElementTagNameMap>(parent: HTMLElement, tag: K, cls = '', text?: string) {
   const node = parent.ownerDocument.createElement(tag);
   if (cls) node.className = 'bf-' + cls;
@@ -33,7 +33,6 @@ export function add<K extends keyof HTMLElementTagNameMap>(parent: HTMLElement, 
   parent.append(node);
   return node;
 }
-
 export function icon(parent: HTMLElement, name: Icon) {
   const doc = parent.ownerDocument, ns = 'http://www.w3.org/2000/svg';
   const svg = doc.createElementNS(ns, 'svg');
@@ -49,7 +48,6 @@ export function icon(parent: HTMLElement, name: Icon) {
   svg.append(path);
   parent.append(svg);
 }
-
 export function button(parent: HTMLElement, label: string, command: string, action: () => void,
                        glyph?: Icon, compact = false) {
   const b = add(parent, 'button', 'button');
@@ -62,7 +60,6 @@ export function button(parent: HTMLElement, label: string, command: string, acti
   listen(b,'click',action);
   return b;
 }
-
 export function pages(parent: HTMLElement, size: number, count: number, current: number, change: (i: number) => void) {
   if (count <= size) return;
   const bar = add(parent, 'div', 'pages');
@@ -71,11 +68,9 @@ export function pages(parent: HTMLElement, size: number, count: number, current:
   add(bar, 'span', 'meta', (current + 1) + ' / ' + (last + 1));
   button(bar, '下一页', 'next', () => change(current + 1), 'right', true).disabled = current >= last;
 }
-
 export function kindText(n: number, count: number) {
   return n.toLocaleString() + ' 条有向边 · ' + count.toLocaleString() + ' 次引用';
 }
-
 // A browser can retain detached focused controls (e.g. search/autofill). Drop
 // their handlers explicitly so those controls cannot retain a graph snapshot.
 const lifetime = new WeakMap<Element,AbortController>();

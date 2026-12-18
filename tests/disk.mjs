@@ -8,7 +8,6 @@ import {readdir,readFile,writeFile,copyFile,mkdir,mkdtemp,rename,rm,stat} from '
 import {harness,openBrowser,state} from './browser-kit.mjs';
 import {mapTest} from './graph-kit.mjs';
 import {simple,S,T} from './fixtures.mjs';
-
 const base = resolve('lab');
 await mkdir(base,{recursive:true});
 const tmp = await mkdtemp(join(base,'external-test-'));
@@ -16,7 +15,6 @@ const root = join(tmp,'clean-vault');
 const large = '随记/大笔记.md';
 const digest = async path=>createHash('sha256').update(await readFile(path)).digest('hex');
 const browser=await openBrowser();
-
 async function physical(resolved) {
   const files=[],folders=[];
   const stack=[root];

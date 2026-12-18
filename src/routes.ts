@@ -13,11 +13,9 @@ export function sample(q: Route, t: number): Point {
   return {x: v*v*q.a.x + 2*t*v*q.control.x + t*t*q.b.x,
           y: v*v*q.a.y + 2*t*v*q.control.y + t*t*q.b.y};
 }
-
 function blocked(r: Barrier, x: number, y: number, gap: number) {
   return x >= r.left-gap && x <= r.right+gap && y >= r.top-gap && y <= r.bottom+gap;
 }
-
 /** Try a handful of arcs, preferring the same handedness in each direction.
  * The endpoints never change. A node remains an opaque obstacle even when
  * every route crosses it. All calculations are in CSS pixels. */
@@ -54,7 +52,6 @@ export function route(camera: Camera, arrow: Arrow, barriers: Barrier[]): Route 
   }
   return best;
 }
-
 export function caption(q: Route, w: number, camera: Camera, barriers: Barrier[]) {
   for (const t of [0.5, 0.38, 0.62, 0.28, 0.72, 0.2, 0.8]) {
     const p = sample(q,t);

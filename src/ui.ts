@@ -1,3 +1,4 @@
+import {measureHostGap,ZoomDock} from './zoom.ts';
 import {add, button, clearContent, icon, kindText, listen, release} from './dom.ts';
 import {Finder} from './finder.ts';
 import {bindGestures} from './gestures.ts';
@@ -8,7 +9,6 @@ import {ancestors, buildLinks, buildTree, consume, emptyLinks, pretty, renamePat
 import {overview, Renderer, type Overview} from './paint.ts';
 import type {Input} from './network.ts';
 import {blankOverlay} from './relations.ts';
-
 /** Only the public read surface and navigation callbacks cross this boundary. */
 export interface Host extends Input {
   name(): string;
@@ -18,7 +18,6 @@ export interface Host extends Input {
 }
 type Goal = 'fit' | {path: string; where: 'focus' | 'branch' | 'peers'} |
   {path: string; where: 'pin'; screen: Point} | {where: 'pair'; from: string; to: string};
-
 export class FolderMap {
   readonly el: HTMLElement;
   readonly camera = new Camera();
@@ -26,7 +25,7 @@ export class FolderMap {
   private readonly win: Window & typeof globalThis;
   private stage: HTMLElement;
   private canvas: HTMLCanvasElement;
-  private zoomText: HTMLButtonElement;
+  private zoomDock: ZoomDock;
   private status: HTMLElement;
   private counter: HTMLElement;
   private message: HTMLElement;
@@ -64,7 +63,6 @@ export class FolderMap {
   private firstJump?: string;
   private renames: [string, string][] = [];
   private pause = () => new Promise<void>(resolve => this.win.setTimeout(resolve, 0));
-
   constructor(container: HTMLElement, host: Host) {
     this.host = host;
     this.win = container.ownerDocument.defaultView!;
@@ -96,11 +94,7 @@ export class FolderMap {
     this.canvas.tabIndex = 0;
     this.canvas.setAttribute('aria-label', '目录与笔记。方向键平移，加减键缩放，0 适应全图，按 Ctrl+F 按路径定位。');
     this.renderer = new Renderer(this.canvas, this.camera);
-    const zoom = add(this.stage, 'div', 'zoom');
-    button(zoom, '缩小', 'minus', () => this.zoom(1 / 1.4), 'minus', true);
-    this.zoomText = button(zoom, '原始大小', 'actual', () => this.zoom(1 / this.camera.scale), undefined, true);
-    this.zoomText.textContent = '100%';
-    button(zoom, '放大', 'plus', () => this.zoom(1.4), 'plus', true);
+    this.zoomDock = new ZoomDock(this.stage,factor=>this.zoom(factor),()=>this.camera.scale);
     const foot = add(el, 'div', 'footer');
     const legend = add(foot, 'div', 'legend');
     add(legend, 'span', 'legend-reference', '双链');
@@ -135,14 +129,15 @@ export class FolderMap {
       hover: p => this.hoverAt(p),
       tap: (p, touch) => this.tap(p, touch),
     });
-    this.observer = new this.win.ResizeObserver(() => this.resize());
+    this.observer = new this.win.ResizeObserver(this.scheduleResize);
+    this.win.visualViewport?.addEventListener('resize',this.scheduleResize);
+    this.win.addEventListener('resize',this.scheduleResize);
     this.observer.observe(this.stage);
     this.observer.observe(el);
     listen(el,'keydown', e => this.key(e));
     this.resize();
     this.start();
   }
-
   private get dark() { return this.el.ownerDocument.body.classList.contains('theme-dark'); }
   private key(e: KeyboardEvent) {
     if (e.isComposing) return;
@@ -206,9 +201,16 @@ export class FolderMap {
     }
     this.requestDraw();
   }
+  private needsResize = false;
+  private scheduleResize = () => {
+    this.needsResize=true;
+    this.requestDraw();
+  };
   private resize() {
     if (this.disposed) return;
+    this.needsResize=false;
     const el = this.el;
+    measureHostGap(el);
     el.classList.toggle('bf-narrow', el.clientWidth < 1040);
     el.classList.toggle('bf-phone', el.clientWidth < 695);
     el.classList.toggle('bf-tight', el.clientWidth < 400);
@@ -216,6 +218,7 @@ export class FolderMap {
     const w = this.stage.clientWidth, h = this.stage.clientHeight;
     if (w < 2 || h < 2) return;
     this.renderer.size(w, h);
+    this.zoomDock.place();
     if (this.autoFit && this.layout) this.camera.fit(this.layout.bounds);
     this.requestDraw();
   }
@@ -223,14 +226,15 @@ export class FolderMap {
     if (this.raf || this.disposed) return;
     this.raf = this.win.requestAnimationFrame(() => {
       this.raf = 0;
+      if (this.needsResize) this.resize();
       if (this.disposed || !this.layout || !this.error.hidden) return;
       try {
         this.renderer.draw({
           layout: this.layout, expanded: this.expanded, selected: this.selected, hover: this.hover,
-          overlay: this.overlay, dark: this.dark, overview: this.cache,
+          overlay: this.overlay, dark: this.dark, overview: this.cache, dock: this.zoomDock.bounds(),
         });
         const percent = this.camera.scale * 100;
-        this.zoomText.textContent = (percent < 0.1 ? '<0.1' : percent < 10 ? percent.toFixed(1) : Math.round(percent)) + '%';
+        this.zoomDock.label.textContent = (percent < 0.1 ? '<0.1' : percent < 10 ? percent.toFixed(1) : Math.round(percent)) + '%';
         const hint = this.selected !== undefined ?
           (this.tree?.byPath.get(this.selected)?.folder ? '选中目录时按分支汇总引用' : '箭头指向被引笔记') :
           this.camera.scale < 0.60 ? '全局视图 · 放大查看笔记名' : '点 ± 收放目录 · 点名称看双链';
@@ -379,7 +383,6 @@ export class FolderMap {
     if (item) this.reveal(item);
     else this.note('未找到这篇笔记。');
   }
-
   /** Structure changes invalidate both indexes. Metadata-only updates reuse
    * the existing layout and camera, even during an external sync burst. */
   invalidate(structure: boolean, old?: string, next?: string) {
@@ -553,7 +556,6 @@ export class FolderMap {
       this.locate(jump);
     }
   }
-
   dispose() {
     this.disposed = true;
     this.serial++;
@@ -562,6 +564,8 @@ export class FolderMap {
     this.win.clearTimeout(this.busyTimer);
     this.win.clearTimeout(this.messageTimer);
     this.observer.disconnect();
+    this.win.visualViewport?.removeEventListener('resize',this.scheduleResize);
+    this.win.removeEventListener('resize',this.scheduleResize);
     this.unbind();
     this.finder.hide();
     this.finder.setTree(undefined);

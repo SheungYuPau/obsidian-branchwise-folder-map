@@ -329,6 +329,11 @@
 }
 .theme-dark .bf-map { --bf-reference: #71b4ff; --bf-folder: #f49a64; --bf-virtual: #c6abd8; }
 .bf-map.bf-free .bf-stage { background-image: none; }
+.bf-map.bf-free .bf-surface {
+  position: absolute; inset: 0; overflow: hidden;
+  touch-action: none; overscroll-behavior: contain;
+}
+.bf-map.bf-free .bf-surface .bf-canvas { transform-origin: 0 0; }
 .bf-map.bf-free .bf-toolbar { padding: 6px 12px; }
 .bf-map.bf-free .bf-brand { font-size: 14px; gap: 8px; }
 .bf-map.bf-free .bf-brand svg { width: 21px; height: 21px; }
@@ -342,8 +347,6 @@
 .bf-map .bf-legend .bf-legend-virtual::before { border-color: var(--bf-virtual); border-style: solid none none; }
 .bf-map.bf-free .bf-name { font-size: 14px; }
 .bf-map.bf-free .bf-panel-header { padding: 5px 8px 5px 15px; }
-.bf-map .bf-settings-tabs { display: flex; padding: 6px 9px; border-bottom: 1px solid var(--bf-rule); }
-.bf-map .bf-settings-tabs button.bf-button { flex: 1; min-width: 0; padding-inline: 4px; }
 .bf-map.bf-free .bf-panel-body { padding: 11px 15px 24px; flex: 1 1 auto; }
 .bf-map.bf-free .bf-setting-heading { margin-top: 16px; margin-bottom: 6px; font-weight: 600; color: var(--bf-a); letter-spacing: .02em; }
 .bf-map.bf-free .bf-hint, .bf-map.bf-free .bf-meta { margin: 7px 0; }
@@ -379,11 +382,6 @@
   transform: none; mask-image: none; -webkit-mask-image: none;
 }
 .bf-map input.bf-switch[type=checkbox]:checked::after { left: 19px; }
-.bf-map input.bf-range[type=range] {
-  width: 100%; height: 32px; margin: 0; min-width: 0; padding: 0;
-  accent-color: var(--bf-a); cursor: pointer; touch-action: pan-y;
-  appearance: auto; -webkit-appearance: auto; background: transparent;
-}
 .bf-map.bf-free input:focus-visible { outline: 2px solid var(--bf-focus); outline-offset: 1px; }
 .bf-map .bf-graph-row { display: flex; align-items: center; border-bottom: 1px solid var(--bf-rule); }
 .bf-map .bf-graph-row .bf-button:first-child { flex: 1; align-items: flex-start; flex-direction: column; gap: 3px; white-space: normal; padding-inline: 4px; min-width: 0; }
@@ -412,3 +410,123 @@
 .bf-map:not(.bf-free).bf-phone .bf-toolbar .bf-extra { gap: 0; }
 .bf-map:not(.bf-free).bf-phone .bf-toolbar .bf-extra button.bf-button { min-width: 36px; padding-inline: 6px; }
 .bf-map:not(.bf-free).bf-tight .bf-tools button.bf-button { padding-inline: 2px; }
+
+/* The host can reserve space itself or float navigation over the leaf.
+   Subtract any measured gap only once. No dependency on private host DOM. */
+.bf-map {
+  box-sizing: border-box;
+  --bf-safe-bottom: calc(var(--bf-navigation-clearance, 88px) + env(safe-area-inset-bottom, 0px));
+}
+@media (pointer:coarse) {
+  .bf-map {
+    padding-bottom: max(0px, calc(var(--bf-safe-bottom) - var(--bf-host-gap, 0px)));
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  }
+}
+.is-mobile .bf-map {
+  padding-bottom: max(0px, calc(var(--bf-safe-bottom) - var(--bf-host-gap, 0px)));
+  padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+}
+.bf-map .bf-body { position: relative; flex: 1 1 0; }
+.bf-map .bf-stage { flex: 1 1 0; }
+.bf-map .bf-warning {
+  flex: none; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; line-height: 17px;
+}
+.bf-map.bf-free:not(.bf-narrow) .bf-footer {
+  display: grid; grid-template-columns: auto auto minmax(0, 1fr); line-height: 17px;
+}
+.bf-map.bf-free:not(.bf-narrow) .bf-footer .bf-status { max-width: 100%; }
+.bf-map.bf-narrow .bf-footer {
+  display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 5px;
+  padding: 4px 9px; line-height: 16px;
+}
+.bf-map.bf-narrow .bf-footer .bf-status {
+  display: block; grid-column: 1/-1; margin: 0; max-width: none; min-height: 16px; text-align: left;
+}
+.bf-map.bf-narrow .bf-count { margin: 0; white-space: nowrap; }
+.bf-map.bf-phone .bf-legend { gap: 2px 7px; font-size: 11px; }
+.bf-map.bf-phone .bf-legend span { gap: 3px; }
+.bf-map.bf-short .bf-warning { padding-block: 1px; }
+.bf-map.bf-short .bf-footer { padding-block: 2px; }
+.bf-map.bf-short .bf-toolbar { padding-block: 2px; }
+.bf-map:not(.bf-free).bf-short:not(.bf-tight) .bf-body { flex-direction: row; }
+.bf-map:not(.bf-free).bf-short:not(.bf-tight) .bf-inspector {
+  flex-basis: min(310px, 55%); border-top: none; border-left: 1px solid var(--bf-rule);
+}
+.bf-map .bf-stage .bf-zoom {
+  inset: 0 auto auto 0; width: 54px; flex-direction: column; position: absolute;
+  max-height: calc(100% - 8px); overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: none; user-select: none; -webkit-user-select: none;
+}
+.bf-map .bf-stage .bf-zoom::-webkit-scrollbar { display: none; }
+.bf-map .bf-stage .bf-zoom button.bf-button {
+  width: 100%; flex: none; min-width: 0; min-height: 44px; padding: 0;
+  font-size: 12px; font-weight: 600; line-height: 1.1;
+}
+.bf-map .bf-stage .bf-zoom button[data-command=move-zoom] {
+  cursor: move; touch-action: none; min-height: 34px; background: var(--bf-soft); color: var(--bf-sub);
+  border-radius: 10px 10px 0 0; border-bottom-color: var(--bf-rule);
+}
+.bf-map .bf-stage .bf-zoom button[data-command=actual] { color: var(--bf-a); min-height: 38px; }
+.bf-map .bf-stage .bf-zoom.bf-compact button.bf-button { min-height: var(--bf-compact-height, 32px); }
+.bf-map .bf-stage .bf-zoom.bf-compact button[data-command=move-zoom] { min-height: 25px; }
+.bf-map .bf-stage .bf-zoom button:focus-visible { outline-offset: -3px; }
+
+/* Only settings float over the narrow canvas. Search and inspection retain
+   their own layout. The common scroll container owns the last action too. */
+.bf-map.bf-free.bf-settings-open .bf-inspector { align-self: flex-start; max-height: 100%; }
+.bf-map.bf-free.bf-settings-open:not(.bf-narrow) .bf-inspector { height: 100%; }
+.bf-map.bf-free.bf-settings-open.bf-narrow .bf-inspector {
+  position: absolute; inset: 0 0 auto auto; z-index: 2;
+  width: min(310px, max(195px, 58%), calc(100% - 78px));
+  border: 1px solid var(--bf-rule); border-width: 0 0 1px 1px;
+  border-radius: 0 0 0 14px; box-shadow: var(--bf-shadow);
+}
+.bf-map.bf-free.bf-settings-open .bf-panel-header { padding: 3px 6px 3px 12px; gap: 2px; }
+.bf-map.bf-free.bf-settings-open .bf-panel-header button.bf-button { padding: 4px; }
+.bf-map.bf-free.bf-settings-open .bf-panel-body {
+  padding: 5px 10px 14px; flex: 0 1 auto; overflow-x: hidden; overflow-y: auto;
+  scroll-padding-block: 6px 14px; overflow-anchor: none; scrollbar-width: thin;
+}
+.bf-map.bf-free .bf-section { border-bottom: 1px solid var(--bf-rule); }
+.bf-map.bf-free .bf-section > button.bf-button {
+  width: 100%; display: flex; flex-direction: row-reverse; justify-content: space-between;
+  min-height: 44px; padding: 7px 6px; font-size: 14px; font-weight: 600;
+}
+.bf-map.bf-free .bf-section > button[aria-expanded=true] { background: var(--bf-tint); color: var(--bf-a); }
+.bf-map.bf-free .bf-section > button[aria-expanded=true] svg { transform: rotate(90deg); }
+.bf-map.bf-free .bf-controls { padding: 4px 2px 10px; }
+.bf-map.bf-free.bf-settings-open .bf-color-row { flex-wrap: wrap; gap: 3px; }
+.bf-map.bf-free.bf-settings-open .bf-color-row button { padding-inline: 5px; }
+.bf-map.bf-free.bf-settings-open .bf-color-row button svg { display: none; }
+.bf-map.bf-free button[data-command=refresh] { width: 100%; background: var(--bf-soft); }
+.bf-map.bf-free .bf-setting-range { cursor: default; }
+.bf-map.bf-free .bf-adjust { display: flex; align-items: center; gap: 1px; }
+.bf-map.bf-free .bf-adjust button.bf-button {
+  min-width: 36px; width: 36px; padding: 0; min-height: 44px; color: var(--bf-a); flex: none;
+}
+.bf-map.bf-free .bf-adjust button.bf-button svg { width: 16px; height: 16px; }
+.bf-map.bf-free .bf-slider {
+  position: relative; height: 44px; min-width: 0; flex: 1; cursor: ew-resize;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.bf-map.bf-free .bf-slider input.bf-range[type=range] {
+  position: absolute; inset: 0; margin: 0; padding: 0; width: 100%; height: 100%;
+  min-width: 0; opacity: 0; pointer-events: none;
+}
+.bf-map.bf-free .bf-slider input.bf-range::-webkit-slider-thumb { pointer-events: none; }
+.bf-map.bf-free .bf-track {
+  position: absolute; top: 50%; height: 4px; left: 10px; right: 10px; transform: translateY(-50%);
+  background: linear-gradient(to right,var(--bf-a) var(--bf-at),var(--bf-rule) var(--bf-at));
+  border-radius: 4px; pointer-events: none;
+}
+.bf-map.bf-free .bf-thumb {
+  position: absolute; left: var(--bf-at); top: 50%; width: 18px; height: 18px;
+  transform: translate(-50%,-50%); border-radius: 50%; background: var(--bf-a);
+  box-shadow: 0 0 0 2px var(--bf-card);
+}
+.bf-map.bf-free input.bf-range:focus-visible + .bf-track .bf-thumb { outline: 2px solid var(--bf-focus); outline-offset: 3px; }
+@media (forced-colors:active) {
+  .bf-map.bf-free .bf-thumb, .bf-map.bf-free .bf-track { forced-color-adjust: none; background: ButtonText; }
+  .bf-map.bf-free .bf-thumb { outline: 2px solid Canvas; }
+}

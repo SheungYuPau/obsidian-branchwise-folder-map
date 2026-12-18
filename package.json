@@ -1,13 +1,13 @@
 {
   "name": "branchwise-folder-map",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "Branchwise Graph for Obsidian. Explore links with draggable nodes, folder grouping and an optional directory tree.",
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.minimum.json --noEmit",
     "build": "npm run check && node tools/build.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
-    "test:ui": "node tests/browser.mjs && node tests/graph.mjs",
+    "test:ui": "node tests/browser.mjs && node tests/graph.mjs && node tests/mobile.mjs",
     "package": "python tools/package.py",
     "test:stress": "node tests/graph-stress.mjs && node tests/stress.mjs",
     "test:zip": "python tools/package.py --exercise",

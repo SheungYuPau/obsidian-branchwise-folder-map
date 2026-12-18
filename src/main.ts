@@ -5,14 +5,12 @@ import {defaults, mapId, type Positions} from './network.ts';
 import {renamePath} from './model.ts';
 
 export const VIEW = 'branchwise-folder-map-view';
-
 class MapView extends ItemView {
   map?: FolderMap | ForceMap;
   constructor(leaf: WorkspaceLeaf) { super(leaf); }
   getViewType() { return VIEW; }
   getDisplayText() { return 'Branchwise 关系图谱'; }
   getIcon() { return 'network'; }
-
   async onOpen() {
     const {vault, metadataCache, workspace} = this.app;
     this.contentEl.classList.add('bf-container');
@@ -71,7 +69,6 @@ class MapView extends ItemView {
     this.contentEl.classList.remove('bf-container');
   }
 }
-
 export default class FolderMapPlugin extends Plugin {
   private opening?: Promise<MapView | undefined>;
   async onload() {

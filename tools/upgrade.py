@@ -9,8 +9,10 @@ import tempfile
 from zipfile import ZipFile
 import package as plugin
 
-OLD_SHA = "afa1136dfae903b18bb4c26ecd87f5cb4edbef5393b9821cf440ee9db1926b82"
-
+KNOWN = {
+    "afa1136dfae903b18bb4c26ecd87f5cb4edbef5393b9821cf440ee9db1926b82": "1.0.0",
+    "13aad3f97d9703b7ff000403053a1ab6b76fdfa8ed07ec2236235128e15711d5": "1.1.0",
+}
 
 def install(archive, dest):
     dest.mkdir()
@@ -19,7 +21,6 @@ def install(archive, dest):
             raise ValueError('Unexpected release archive')
         for name in plugin.FILES:
             (dest / name).write_bytes(z.read(f'{plugin.PLUGIN}/{name}'))
-
 
 def run(dest, version):
     meta = json.loads((dest / 'manifest.json').read_text(encoding='utf8'))
@@ -30,13 +31,13 @@ def run(dest, version):
     subprocess.run(['node', 'tests/upgrade.mjs', version], cwd=plugin.ROOT,
                    env=dict(os.environ, MAP_BUNDLE=str(dest)), check=True)
 
-
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--previous', required=True, type=Path, help='Path to the 1.0.0 installation ZIP')
+    parser.add_argument('--previous', required=True, type=Path, help='Path to the 1.0.0 or 1.1.0 installation ZIP')
     old = parser.parse_args().previous
-    if plugin.digest(old.read_bytes()) != OLD_SHA:
-        raise ValueError('Unrecognized 1.0.0 release')
+    previous = KNOWN.get(plugin.digest(old.read_bytes()))
+    if not previous:
+        raise ValueError('Unrecognized previous release')
     plugin.verify(plugin.TARGET.read_bytes(), plugin.contents())
     lab = plugin.ROOT / 'lab'
     lab.mkdir(exist_ok=True)
@@ -54,20 +55,19 @@ def main():
         backup = root / 'backup'
         install(old, dest)
         installed = plugin.snapshot(vault)
-        run(dest, '1.0.0')
+        run(dest, previous)
         dest.rename(backup)
         install(plugin.TARGET, dest)
         run(dest, plugin.VERSION)
         dest.rename(root / 'new')
         backup.rename(dest)
-        run(dest, '1.0.0')
+        run(dest, previous)
         if installed != plugin.snapshot(vault):
             raise ValueError('Rollback mismatch')
         dest.rename(root / 'old')
         if initial != plugin.snapshot(vault):
             raise ValueError('Uninstall mismatch')
-        print('PASS 1.0.0 → ' + plugin.VERSION + ' → 1.0.0 → removed, byte-identical sample and neighbor files')
-
+        print(f'PASS {previous} → {plugin.VERSION} → {previous} → removed, byte-identical sample and neighbor files')
 
 if __name__ == '__main__':
     main()

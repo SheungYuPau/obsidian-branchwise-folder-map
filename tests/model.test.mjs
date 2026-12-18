@@ -5,7 +5,6 @@ import {ancestors, buildTree, buildLinks, consume, contains, summarize, renamePa
 import {project, filtered, ARROW_LIMIT} from '../src/relations.ts';
 import {Camera, arrange, candidates, card, height, width} from '../src/layout.ts';
 import {simple, source, complex, many, gallery, S, T, U, Z} from './fixtures.mjs';
-
 function run(gen) {
   for (;;) {
     const step = gen.next();
@@ -19,7 +18,6 @@ function build(data) {
   const layout = run(arrange(tree, open));
   return {tree, links, open, layout, at: path => tree.byPath.get(path)};
 }
-
 test('sample files contain both link forms and explicit reverse reference', async () => {
   const read = p => readFile('sample-vault/' + p, 'utf8');
   const s = await read(S);
@@ -28,7 +26,6 @@ test('sample files contain both link forms and explicit reverse reference', asyn
   assert.ok((await read(T)).includes('[[观察/海岸/潮汐]]'));
   assert.doesNotMatch((await read(U)) + (await read(Z)), /\[\[|\]\(/);
 });
-
 test('no index files, duplicate basenames, empty folders, isolated notes and independent paths', () => {
   const {tree, links, layout, at} = build(simple());
   assert.equal(tree.nodes.length, 11);
@@ -44,7 +41,6 @@ test('no index files, duplicate basenames, empty folders, isolated notes and ind
   assert.equal(run(matchPaths(tree, '引力')).length, 2);
   assert.equal(run(matchPaths(tree, '原理\\引力.md'))[0], at(T));
 });
-
 test('root → aggregate → original ordered pair. Repeats count once as an edge', () => {
   const {tree, links, layout, at} = build(simple());
   const s = run(summarize(tree.root, links));
@@ -63,7 +59,6 @@ test('root → aggregate → original ordered pair. Repeats count once as an edg
   assert.equal(run(summarize(at('观察'), links)).stats.out.count, 2);
   assert.equal(run(summarize(at(S), links)).stats.in.count, 1);
 });
-
 test('only resolved Markdown paths. Cycles, self, sub-branches and root files', () => {
   const {tree, links, at} = build(complex());
   assert.equal(at('资料.pdf'), undefined);
@@ -88,7 +83,6 @@ test('only resolved Markdown paths. Cycles, self, sub-branches and root files', 
     assert.equal(kinds.reduce((n,k)=>n+stats.stats[k].edges,0),stats.total);
   }
 });
-
 test('cache is the sole authority, including malformed counts and stale endpoints', () => {
   const data = simple();
   data.resolved = {[S]:Object.assign(Object.create({[T]:12}), {[U]:5,[S]:-1,[Z]:0,'空目录':1,'旧.md':4})};
@@ -97,7 +91,6 @@ test('cache is the sole authority, including malformed counts and stale endpoint
   data.resolved = {};
   assert.equal(build(data).links.edges.length,0);
 });
-
 test('external move followed by resolution has no stale endpoint or duplicate', () => {
   const d = simple(), moved = renamePath(S, '观察','新/观察');
   assert.equal(renamePath('观察室/甲.md','观察','新版'),'观察室/甲.md');
@@ -113,7 +106,6 @@ test('external move followed by resolution has no stale endpoint or duplicate', 
   ancestors(after.at(moved),open);
   assert.ok(run(arrange(after.tree, open)).byPath.has(moved));
 });
-
 test('deterministic tree independent of input and camera. No card overlaps or node loss', () => {
   for(const data of [gallery(),many(2000),many(900,true)]) {
     const {tree,layout,open} = build(data);
@@ -144,7 +136,6 @@ test('deterministic tree independent of input and camera. No card overlaps or no
     assert.deepEqual(opened,[...open]);
   }
 });
-
 test('iterative traversal and layout handle a 2400-level chain', () => {
   const last = 'd/'.repeat(2400)+'a.md';
   const {tree,layout,at} = build({files:[last],folders:[],resolved:{}});
@@ -156,7 +147,6 @@ test('iterative traversal and layout handle a 2400-level chain', () => {
   cam.focus(layout,last);
   assert.equal(cam.toScreen(layout.byPath.get(last)).x,185);
 });
-
 test('limits are explicit, never publish a truncated set of nodes or edges', () => {
   const data = simple();
   assert.throws(()=>run(buildTree(source(data),'test',10)),/超过/);
@@ -170,7 +160,6 @@ test('limits are explicit, never publish a truncated set of nodes or edges', () 
   assert.equal(view.extra,400-ARROW_LIMIT);
   assert.equal(sum.total,400);
 });
-
 test('cooperative work yields and is cancellable without publishing', async () => {
   const root=source(many(2500));
   let waits=0;
@@ -178,7 +167,6 @@ test('cooperative work yields and is cancellable without publishing', async () =
   assert.equal(waits,2);
   assert.equal(aborted,undefined);
 });
-
 test('arc routing clears an intervening branch, counters avoid cards and each other', async () => {
   const {route, caption, sample} = await import('../src/routes.ts');
   const camera = new Camera();camera.resize(840,640);camera.x=0;camera.y=0;
@@ -193,7 +181,6 @@ test('arc routing clears an intervening branch, counters avoid cards and each ot
   assert.ok(label1 && label2);
   assert.ok(Math.abs(label1.x-label2.x)>35 || Math.abs(label1.y-label2.y)>18);
 });
-
 test('folding one directory does not swap other top-level branches between sides', () => {
   const {tree,layout}=build(gallery());
   const closed=run(arrange(tree,new Set()));
@@ -201,7 +188,6 @@ test('folding one directory does not swap other top-level branches between sides
     assert.equal(closed.byPath.get(item.path).side,layout.byPath.get(item.path).side);
   }
 });
-
 test('metadata key reinsertion cannot reshuffle groups and the first displayed arrows', () => {
   const data = many(700,true);
   data.resolved = {[data.files[0]]: Object.fromEntries(data.files.map((p,i)=>[p,i+1]))};
@@ -214,7 +200,6 @@ test('metadata key reinsertion cannot reshuffle groups and the first displayed a
   data.resolved[data.files[0]]=Object.fromEntries(Object.entries(data.resolved[data.files[0]]).reverse());
   assert.deepEqual(collect(data),forward);
 });
-
 test('deterministic mixed-depth samples preserve all group counts and subtree bounds', () => {
   let seed=371;
   const pick=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n;};

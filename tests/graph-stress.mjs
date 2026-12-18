@@ -4,7 +4,6 @@ import {join} from 'node:path';
 import {openBrowser,output,state} from './browser-kit.mjs';
 import {mapTest} from './graph-kit.mjs';
 import {many,simple} from './fixtures.mjs';
-
 const browser=await openBrowser();
 const result={browser:browser.version(),host:'Synthetic public API double · 1200×750 CSS px touch viewport · DPR 2 · software rendering',runs:[]};
 const heap=async t=>{
@@ -14,7 +13,7 @@ const heap=async t=>{
 async function time(t,op) {
   return t.page.evaluate(async op=>{
     const start=performance.now();
-    let first,prev=start;
+    let first,prev=start,finalInput;
     const frames=[];
     const frame=()=>new Promise(r=>requestAnimationFrame(()=>{
       const now=performance.now();frames.push(now-prev);prev=now;r();
@@ -24,6 +23,7 @@ async function time(t,op) {
       const m=qa.map;
       const before=m.graph.vertices.map(v=>[v.x,v.y]);
       for(let i=0;i<36;i++) {
+        finalInput=performance.now();
         m.canvas.dispatchEvent(new WheelEvent('wheel',{clientX:563,clientY:354,deltaY:i<18?-19:19,bubbles:true,cancelable:true}));
         await frame();
       }
@@ -33,12 +33,24 @@ async function time(t,op) {
       await frame();
       if(performance.now()-start>90000)throw Error('timed out during '+op);
       if(first===undefined && !qa.map.running)first=performance.now()-start;
-    } while(qa.map.running || qa.map.frames || qa.map.raf);
+    } while(qa.map.running || qa.map.motion || qa.map.raf);
     await frame();
     const round=n=>Math.round(n*10)/10;
     frames.sort((a,b)=>a-b);
-    return {...(op==='open'?{readyMs:round(first)}:{}),elapsedMs:round(performance.now()-start),frames:frames.length,
+    const result={...(op==='open'?{readyMs:round(first)}:{}),elapsedMs:round(performance.now()-start),frames:frames.length,
       p95FrameMs:round(frames[Math.ceil(frames.length*.95)-1]),maxGapMs:round(frames.at(-1))};
+    if(op==='zoom') {
+      // Preserve the original 36-input measurement, then separately time
+      // the return to a fresh, untransformed frame, including the idle delay.
+      while(qa.map.previewTimer || qa.map.raf) {
+        if(performance.now()-start>90000)throw Error('preview did not settle');
+        await frame();
+      }
+      await frame();
+      if (qa.map.canvas.style.transform) throw Error('stale projection after wheel');
+      result.finalFrameMs=round(performance.now()-finalInput);
+    }
+    return result;
   },op);
 }
 async function run(count,rate) {
@@ -190,4 +202,3 @@ try {
   await capacity();
   await writeFile(join(output,'graph-stress.json'),JSON.stringify(result,null,2)+'\n');
 } finally {await browser.close();}
-

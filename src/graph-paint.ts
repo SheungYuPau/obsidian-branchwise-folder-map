@@ -1,7 +1,6 @@
 import {edgeAlpha, edgeTheme} from './edge-theme.ts';
 import type {Camera, Point} from './layout.ts';
 import type {Arc, Network, Preferences, Vertex} from './network.ts';
-
 const light = ['#007f7b','#5271bd','#b85b3c','#8753ad','#468052','#af7623','#397797','#b3517e'];
 const deep = ['#5bcfc1','#8ea9f6','#f59870','#bf9ae1','#8ecb8d','#ecc16d','#7bc4e8','#e592bd'];
 const limit = (v: number, a: number, b: number) => Math.max(a,Math.min(b,v));
@@ -20,15 +19,13 @@ export function tint(v: Vertex, grouped: boolean, groups: Map<string, number>, d
   if (grouped && v.group) return (dark ? deep : light)[(groups.get(v.group) ?? 0) % light.length];
   return dark ? '#b4becd' : '#61758c';
 }
-export function nodeRadius(v: Vertex, scale: number, size: number) {
+export function nodeRadius(v: Vertex, scale: number, size: number, floor=1.26) {
   const base = v.kind === 'note' ? 4.9 + Math.min(10, Math.sqrt(v.incoming)*1.85)
     : v.kind === 'folder' ? 7 : v.kind === 'tag' ? 5.5 : 4.6;
-  return limit(base * size/100 * Math.pow(scale,0.72), 1.05, 35);
+  return limit(base * size/100 * Math.pow(scale,0.72), floor, 35);
 }
-
 interface Caption {v: Vertex; x: number; y: number; w: number; h: number; text: string}
 interface Layer {edges: Arc[]; ink: string; opacity: number; highlight: boolean}
-
 /** Normal and selected edges are batched separately. Reciprocal arrows use
  * opposite arcs, and a self-reference has a loop with its own arrow tip. */
 function line(ctx: CanvasRenderingContext2D, e: Arc, xy: Float64Array, arrows: boolean, width: number) {
@@ -65,16 +62,14 @@ function line(ctx: CanvasRenderingContext2D, e: Arc, xy: Float64Array, arrows: b
   ctx.lineTo(tipX-ux*d+uy*d*0.52,tipY-uy*d-ux*d*0.52);
   return true;
 }
-
 export class GraphPainter {
   readonly canvas: HTMLCanvasElement;
   readonly camera: Camera;
   readonly ctx: CanvasRenderingContext2D;
   private xy = new Float64Array();
   private cache?: Network;
-  private dense = false;
+  private previews = 0;
   private last?: {x:number; y:number; scale:number; w:number; h:number; complete:boolean};
-  private previewImage?: HTMLCanvasElement;
   private previewTransform?: {x:number; y:number; scale:number};
   displayed: Arc[] = [];
   protectedEdges = new Set<Arc>();
@@ -95,17 +90,22 @@ export class GraphPainter {
   }
   resize(w: number, h: number) {
     this.camera.resize(w,h);
-    const ratio = Math.min(this.dense ? 1 : 2,this.canvas.ownerDocument.defaultView!.devicePixelRatio || 1, Math.sqrt(3600000/(w*h)));
-    const cw = Math.round(w*ratio), ch = Math.round(h*ratio);
+    // Zoom and graph size never downsample the backing store. Bound both
+    // the total pixels and the longest side on high-density devices.
+    const ratio = Math.min(3,this.canvas.ownerDocument.defaultView!.devicePixelRatio || 1,
+      Math.sqrt(4_000_000/(w*h)),4096/Math.max(w,h));
+    const cw = Math.max(1,Math.round(w*ratio)), ch = Math.max(1,Math.round(h*ratio));
     if (cw !== this.canvas.width || ch !== this.canvas.height) {
-      this.canvas.width = cw;
-      this.canvas.height = ch;
+      this.last = undefined;
+      if (cw !== this.canvas.width) this.canvas.width = cw;
+      if (ch !== this.canvas.height) this.canvas.height = ch;
     }
     this.ctx.setTransform(cw/w,0,0,ch/h,0,0);
   }
   clear() {
     this.ctx.clearRect(0,0,this.camera.w,this.camera.h);
-    this.cache = this.last = this.previewImage = this.previewTransform = undefined;
+    this.cache = this.last = this.previewTransform = undefined;
+    this.canvas.style.removeProperty('transform');
     this.displayed = [];
     this.resample();
     this.labels = [];
@@ -116,25 +116,26 @@ export class GraphPainter {
   /** Reproject the last full frame while a camera gesture is in progress.
    * Refuse if part of the new viewport would need previously clipped data.
    * Node drags always bypass this path and redraw their actual endpoints. */
-  preview(graph: Network) {
+  preview(graph: Network, rapidWheel=false) {
     const last = this.last, {x,y,w,h,scale} = this.camera;
-    if (!last || graph !== this.cache || !this.dense || last.w !== w || last.h !== h) return false;
+    if (!last || graph !== this.cache || last.w !== w || last.h !== h || scale>=0.85) return false;
+    // A quick wheel burst on a high-DPI display may reuse the source
+    // longer. Keep at least 1.25 source pixels per CSS px in that case.
+    // Touch, isolated ticks and low-density displays use stricter limits.
+    const burst=rapidWheel && this.canvas.width>=1.75*w;
+    const max=burst ? Math.min(1.7,this.canvas.width/(1.25*w)) : 1.24;
     const ratio = scale/last.scale, dx = x-last.x*ratio, dy = y-last.y*ratio;
-    if (ratio < 0.53 || ratio > 2.2) return false;
+    if (this.previews>=(burst?16:8) || ratio < (burst?0.64:0.76) || ratio > max) return false;
     if (!last.complete && (dx>0.01 || dy>0.01 || dx+w*ratio<w-0.01 || dy+h*ratio<h-0.01)) return false;
-    if (!this.previewTransform) {
-      const image = this.previewImage ??= this.canvas.ownerDocument.createElement('canvas');
-      if (image.width !== this.canvas.width) image.width = this.canvas.width;
-      if (image.height !== this.canvas.height) image.height = this.canvas.height;
-      const context = image.getContext('2d');
-      if (!context) return false;
-      context.clearRect(0,0,image.width,image.height);
-      context.drawImage(this.canvas,0,0);
-    }
-    this.previewTransform = {x:dx,y:dy,scale:ratio};
-    this.ctx.clearRect(0,0,w,h);
-    this.ctx.drawImage(this.previewImage!,dx,dy,w*ratio,h*ratio);
+    this.previews++;
+    this.transform(dx,dy,ratio);
     return true;
+  }
+  private transform(dx:number,dy:number,ratio:number) {
+    this.previewTransform = {x:dx,y:dy,scale:ratio};
+    // Let the compositor use the high-DPI frame directly. Never resample
+    // an already scaled frame or duplicate a multi-megapixel pixel buffer.
+    this.canvas.style.transform='translate3d('+dx+'px,'+dy+'px,0) scale('+ratio+')';
   }
   groupAt(p: Point) {
     const t = this.previewTransform;
@@ -157,7 +158,7 @@ export class GraphPainter {
     if (found) return found;
     return this.labels.find(l => p.x >= l.x && p.x <= l.x+l.w && p.y >= l.y && p.y <= l.y+l.h)?.v;
   }
-  draw(graph: Network, prefs: Preferences, dark: boolean, focus?: Vertex, trace?: Arc) {
+  draw(graph: Network, prefs: Preferences, dark: boolean, focus?: Vertex, trace?: Arc, moving=false) {
     if (this.cache !== graph) {
       this.cache = graph;
       this.resample();
@@ -165,31 +166,38 @@ export class GraphPainter {
       this.xy = new Float64Array(graph.vertices.length*3);
     }
     const {ctx,camera,xy} = this;
-    const {w,h,scale} = camera;
-    // Software WebViews can spend most of a frame anti-aliasing thousands
-    // of overlapping lines at DPR 2. Use CSS-pixel resolution for overviews.
-    const dense = (graph.edges.length > 1100 || graph.vertices.length > 3500)
-      && scale < (this.dense ? 1.1 : 0.85);
-    if (dense !== this.dense) {
-      this.dense = dense;
-      this.resize(w,h);
-    }
+    const {w,h} = camera;
+    // A cropped frame cannot normally be reused while zooming out or
+    // panning. Draw a small guard band in the same pixel budget when
+    // refreshing that frame. Do not mutate the camera or node positions.
+    const last=this.last;
+    const leaving=moving && camera.scale<0.85 && last && !last.complete &&
+      camera.scale<=last.scale*(this.previewTransform?.scale ?? 1);
+    const margin=leaving ? 0.82 : 1;
+    const scale=camera.scale*margin;
+    const ox=(camera.x-w/2)*margin+w/2, oy=(camera.y-h/2)*margin+h/2;
+    this.previews=0;
+    this.canvas.style.removeProperty('transform');
     ctx.clearRect(0,0,w,h);
     this.previewTransform = undefined;
+    if (leaving) this.transform(camera.x-ox/margin,camera.y-oy/margin,1/margin);
     const nearby = new Set<Vertex>();
     if (focus) {
       nearby.add(focus);
       for (const e of focus.edges) nearby.add(e.source === focus ? e.target : e.source);
     }
     const visible: Vertex[] = [];
+    // Preserve a round footprint at 1x while leaving space between nodes
+    // on high-DPI phones (at least six physical pixels across at 3x).
+    const minRadius=limit(2.6*w/this.canvas.width,1,1.26);
     for (const v of graph.vertices) {
       const index = v.index*3;
-      const x = xy[index] = camera.x + v.x*scale;
-      const y = xy[index+1] = camera.y + v.y*scale;
-      const r = xy[index+2] = nodeRadius(v,scale,prefs.size);
+      const x = xy[index] = ox + v.x*scale;
+      const y = xy[index+1] = oy + v.y*scale;
+      const r = xy[index+2] = nodeRadius(v,scale,prefs.size,minRadius);
       if (x >= -r && y >= -r && x <= w+r && y <= h+r) visible.push(v);
     }
-    this.last = {x:camera.x,y:camera.y,w,h,scale,complete:visible.length === graph.vertices.length};
+    this.last = {x:ox,y:oy,w,h,scale,complete:visible.length === graph.vertices.length};
     const metrics = this.metrics = {visible:visible.length, clipped:0, candidates:0, drawn:0, arrows:0, font:0, line:0, alpha:0};
     const theme = edgeTheme(dark);
     const ink = dark ? '#edf4f6' : '#233544';
@@ -217,7 +225,11 @@ export class GraphPainter {
     const budget = scale < 0.3 ? 1600 : scale < 0.7 ? 3200 : 6000;
     // Reduce both inks together in crowded overviews. Keep the default
     // weight for smaller or zoomed-in neighborhoods.
-    const density = Math.min(1, 14/Math.sqrt(ordinary.length+1));
+    // WebViews can stroke device-pixel hairlines much faster than wide,
+    // intersecting paths. Keep their contrast high and apply the same width
+    // and opacity to both inks. User width still scales the result.
+    const dense = ordinary.length>850 && scale<0.72;
+    const density = limit(14/Math.sqrt(ordinary.length+1),dense?0.65:0.34,1);
     const low = (focus ? 0.22 : edgeAlpha)*density;
     const group = (color: string, opacity: number, highlight = false): Layer =>
       ({ink:color, opacity, highlight, edges:[]});
@@ -245,10 +257,12 @@ export class GraphPainter {
     metrics.candidates = ordinary.length + highlighted.length + retained.length;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    metrics.line = prefs.width * limit(Math.sqrt(scale),0.42,1.45);
+    const unitWidth = dense ? 0.98/Math.max(1,this.canvas.width/w,this.canvas.height/h)
+      : limit(Math.sqrt(scale),0.72,1.45);
+    metrics.line = prefs.width * unitWidth;
     for (const layer of [normal,folders,virtual,active,activeFolders,other]) {
       if (!layer.edges.length) continue;
-      ctx.lineWidth = metrics.line * (layer.highlight ? 1.7 : 1);
+      ctx.lineWidth = layer.highlight ? Math.max(metrics.line,prefs.width*0.72)*1.7 : metrics.line;
       ctx.globalAlpha = layer.opacity;
       ctx.strokeStyle = layer.ink;
       ctx.setLineDash([]);
@@ -295,8 +309,7 @@ export class GraphPainter {
         } else if (kind === 'attachment') ctx.rect(x-r*0.84,y-r*0.84,r*1.68,r*1.68);
         else if (kind === 'tag') {
           ctx.moveTo(x,y-r); ctx.lineTo(x+r,y); ctx.lineTo(x,y+r); ctx.lineTo(x-r,y); ctx.closePath();
-        } else if (r < 1.65 && kind === 'note') ctx.rect(x-r,y-r,r*2,r*2);
-        else { ctx.moveTo(x+r,y); ctx.arc(x,y,r,0,tau); }
+        } else { ctx.moveTo(x+r,y); ctx.arc(x,y,r,0,tau); }
       }
       ctx.fill();
       if (kind === 'missing') ctx.stroke();
@@ -315,10 +328,12 @@ export class GraphPainter {
     this.labels = [];
     this.groupLabels = [];
     if (!prefs.labels || !prefs.opacity) return;
-    const font = metrics.font = Math.round(prefs.font * limit(Math.pow(scale,0.21),0.85,1.18));
+    // 100% camera zoom uses the chosen base size. At distance keep fewer
+    // names rather than diluting the ink of every accepted caption.
+    const font = metrics.font = Math.max(8,Math.round(prefs.font * (0.78+0.22*Math.pow(scale,0.84))));
     const alpha = metrics.alpha = prefs.opacity/100;
     const fade = limit((scale - prefs.threshold/100 + 0.14)/0.42, 0,1);
-    const max = Math.max(4, Math.min(280, Math.round(w*h/4800 * Math.max(fade,0.035))));
+    const max = Math.max(4, Math.min(280, Math.round(w*h/4800 * Math.max(fade*(focus?0.55:1),0.035))));
     ctx.font = '500 ' + font + 'px system-ui, "Microsoft YaHei", "Noto Sans CJK SC", sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
@@ -339,20 +354,21 @@ export class GraphPainter {
       return true;
     };
     const sparse = visible.length < 1500;
+    const groups = prefs.folders && scale<0.45 && graph.vertices.length>300 && !focus;
     for (const v of visible) {
       const i = v.index*3, r = xy[i+2];
-      if (sparse || r >= 3) rect(xy[i]-r,xy[i+1]-r,r*2,r*2,1);
+      if (sparse || groups || r >= 3) rect(xy[i]-r,xy[i+1]-r,r*2,r*2,1);
     }
     // At overview scale, label coherent groups instead of a block of tiny
     // arbitrary note names. Captions are a camera shortcut, not graph nodes.
-    if (prefs.folders && scale<0.45 && graph.vertices.length>300 && !focus) {
-      const centroids = new Map<string,{x:number; y:number; y2:number; count:number}>();
+    if (groups) {
+      const centroids = new Map<string,{x:number; x2:number; y:number; y2:number; count:number}>();
       for (const v of graph.vertices) {
         if (!v.group) continue;
         let group = centroids.get(v.group);
-        if (!group) centroids.set(v.group,group = {x:0,y:0,y2:0,count:0});
+        if (!group) centroids.set(v.group,group = {x:0,x2:0,y:0,y2:0,count:0});
         const x = xy[v.index*3], y = xy[v.index*3+1];
-        group.x += x; group.y += y; group.y2 += y*y; group.count++;
+        group.x += x; group.x2 += x*x; group.y += y; group.y2 += y*y; group.count++;
       }
       const maxNames = limit(Math.round(w*h/24000),3,30);
       for (const [key,c] of centroids) {
@@ -364,8 +380,12 @@ export class GraphPainter {
         const chars = Array.from(key);
         const text = (chars.length>12 ? '…'+chars.slice(-11).join('') : key)+' · '+c.count;
         const width = Math.ceil(ctx.measureText(text).width)+14, height=font+7;
-        const x = cx-width/2;
-        for (const y of [cy-1.8*spread-height-5,cy+1.8*spread+5]) {
+        // Look around the edge of the cluster, including both sides.
+        // Avoid occupying the centres of groups when the dots are tiny.
+        const dx=2.1*Math.sqrt(Math.max(0,c.x2/c.count-cx*cx))+9,dy=2.1*spread+9;
+        const placements=[[cx-width/2,cy-dy-height],[cx-width/2,cy+dy],
+          [cx-dx-width,cy-height/2],[cx+dx,cy-height/2]];
+        for (const [x,y] of placements) {
           if (x<2 || x+width>w-2 || y<2 || y+height>h-2 || !rect(x,y,width,height,0)) continue;
           this.groupLabels.push({key,x,y,w:width,h:height});
           rect(x,y,width,height,2);
@@ -388,8 +408,7 @@ export class GraphPainter {
       const i = v.index*3, x = xy[i], y = xy[i+1], pad = xy[i+2] + 7;
       if (x<0 || x>w || y<0 || y>h) return;
       const anchor = v === focus || v === trace?.source || v === trace?.target;
-      const a = anchor ? alpha : priority ? alpha*Math.max(0.7,fade) :
-        alpha * (focus ? 0.24 : 1) * Math.max(fade, 0.62);
+      if (!priority && focus && fade<=0.3) return;
       const chars = Array.from(v.title);
       const text = chars.length > 24 ? chars.slice(0,23).join('')+'…' : v.title;
       const width = Math.min(w-8,ctx.measureText(text).width+4);
@@ -397,11 +416,11 @@ export class GraphPainter {
       const left = limit(x-width/2,3,w-width-3);
       const places = [[left,y+pad], [left,y-pad-height], [x+pad,y-height/2], [x-pad-width,y-height/2]];
       let position = places.find(([l,t]) => l>1 && t>1 && l+width<=w-2 && t+height<=h-2 && rect(l,t,width,height,0));
-      if (!position && anchor && !this.labels.length) position = [left, limit(y+pad,2,h-height-2)];
+      if (!position && (anchor || (!sparse && !this.groupLabels.length)) && !this.labels.length) position = [left, limit(y+pad,2,h-height-2)];
       if (!position) return;
       const [l,t] = position;
       rect(l,t,width,height,2);
-      ctx.globalAlpha = a;
+      ctx.globalAlpha = alpha;
       ctx.strokeText(text,l+2,t+height/2,width-4);
       ctx.fillText(text,l+2,t+height/2,width-4);
       this.labels.push({v,x:l,y:t,w:width,h:height,text});

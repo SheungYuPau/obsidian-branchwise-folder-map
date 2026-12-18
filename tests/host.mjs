@@ -130,7 +130,7 @@ export function installHost({tree, name, resolved, unresolved, tags, bundle, tre
       return {
         ...output,handlers:[...events.values()].reduce((n,s)=>n+s.size,0),
         open:!!leaf,mode:'graph',visible:graph?.vertices.length,totals:graph?.totals,
-        scale:c.scale,x:c.x,y:c.y,w:c.w,h:c.h,frames:m.frames,
+        scale:c.scale,x:c.x,y:c.y,w:c.w,h:c.h,frames:m.motion ? 1 : (m.frames ?? 0),
         selected:m.selected,hover:m.hover,panel:m.panel,prefs:m.prefs,
         labels:m.renderer.labels.length, metrics:m.renderer.metrics,
         count:graph?.occurrences,edges:graph?.references,missing:graph?.missing,

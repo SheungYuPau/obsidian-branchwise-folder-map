@@ -1,6 +1,5 @@
 import {EDGE_LIMIT, NODE_LIMIT, sorted, type Resolved, type Source} from './model.ts';
 import type {Point} from './layout.ts';
-
 export type Kind = 'folder' | 'note' | 'attachment' | 'tag' | 'missing';
 export const kindName = {folder:'文件夹', note: '笔记', attachment: '附件', tag: '标签', missing: '未解析'};
 export interface Rule {query: string; color: string}
@@ -31,14 +30,13 @@ export interface Display {
   width: number;
   clickOpen: boolean;
 }
-export interface Preferences extends Filters, Forces, Display {rules: Rule[]}
+export interface Preferences extends Filters, Forces, Display {rules: Rule[]; paused?: boolean}
 export const defaults = (clickOpen = false): Preferences => ({
   query: '', hierarchy: false, tags: false, attachments: false, existing: true, orphans: true,
   folders: true, depth: 1, center: 28, repel: 55, pull: 48, distance: 104,
-  references: true, arrows: false, labels: true, opacity: 87, threshold: 40, font: 11,
+  references: true, arrows: false, labels: true, opacity: 96, threshold: 40, font: 14,
   size: 100, width: 1, clickOpen, rules: [],
 });
-
 export interface Vertex extends Point {
   id: string;
   path: string;
@@ -83,13 +81,11 @@ export interface Position extends Point {fixed: boolean}
 export type Positions = Map<string, Position>;
 export const virtualId = (kind: 'tag' | 'missing' | 'folder', key: string) =>
   '\0' + kind + ':' + (kind === 'tag' ? key.toLowerCase() : key);
-
 export function folderKey(path: string, depth: number) {
   const index = path.lastIndexOf('/');
   if (index === -1) return '';
   return path.slice(0, index).split('/', depth).join('/');
 }
-
 /** A documented AND-only matcher. Never read file bodies or execute user regexes. */
 export function compile(query: string) {
   const terms = (query.toLowerCase().match(/(?:[^\s"]|"[^"]*")+/g) ?? []).map(token => {
@@ -115,7 +111,6 @@ export function compile(query: string) {
     },
   };
 }
-
 function* files(root: Source, folders?: Source[]): Generator<void, Source[]> {
   if (!root.children) throw Error('无法读取库目录，请刷新。');
   const stack: {items: readonly Source[]; index: number}[] = [{items: root.children, index: 0}];
@@ -134,7 +129,6 @@ function* files(root: Source, folders?: Source[]): Generator<void, Source[]> {
   }
   return yield* sorted(all, (a,b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0);
 }
-
 /** Only existing files can be sources. Virtual objects never enter the Vault path namespace.
  * Edge counts include only the endpoints in this filtered snapshot. */
 export function* buildNetwork(input: Input, options: Preferences, positions: Positions,
@@ -182,7 +176,6 @@ export function* buildNetwork(input: Input, options: Preferences, positions: Pos
     source.edges.push(edge);
     if (source !== target) target.edges.push(edge);
   };
-
   let work = 0;
   const real: Vertex[] = [];
   const dirs: Source[] = [];
@@ -280,7 +273,6 @@ export function* buildNetwork(input: Input, options: Preferences, positions: Pos
   const hubs = yield* sorted(vertices.slice(), (a,b) => b.edges.length - a.edges.length || a.index - b.index);
   return {vertices, byId, edges, hubs, totals, references, occurrences, missing, memberships, hierarchy};
 }
-
 export function mapId(id: string, remap: (path: string) => string) {
   const prefix = virtualId('folder','');
   if (id.startsWith(prefix)) return prefix + remap(id.slice(prefix.length));

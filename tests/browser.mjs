@@ -3,12 +3,10 @@ import {writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {openBrowser,harness,output,state} from './browser-kit.mjs';
 import {simple,gallery,complex,many,S,T,U,Z} from './fixtures.mjs';
-
 const browser=await openBrowser();
 const results={browser:browser.version(),environment:'Chromium · public API double · synthetic resolvedLinks',checks:[]};
 const pass=name=>{results.checks.push(name); console.log('PASS',name)};
 const next = async t => {await t.page.waitForTimeout(225); await t.ready();};
-
 async function desktop() {
   const t=await harness(browser,simple());
   const {page,snapshot,activate,command,clickNode,ready,find,fingerprint}=t;
@@ -32,7 +30,6 @@ async function desktop() {
   assert.ok(await page.evaluate(({S,T,U})=>qa.map.layout.byPath.has(S) && qa.map.layout.byPath.has(T) && !qa.map.layout.byPath.has(U),{S,T,U}));
   await activate('collapse-all');
   pass('reveal all linked notes with one action, unrelated folders stay folded');
-
   await activate('links');
   s=await snapshot();
   assert.equal(s.arrows.length,2);
@@ -58,7 +55,6 @@ async function desktop() {
   await activate('open-note');assert.deepEqual((await snapshot()).opened,[T,S]);
   await activate('close-panel');
   pass('directional aggregate → two full paths → reveal pair → inbound/outbound → existing file jump');
-
   await activate('expand-all'); s=await snapshot();
   assert.equal(s.visible,s.total); assert.ok(s.fit);
   const before=await fingerprint();
@@ -80,7 +76,6 @@ async function desktop() {
   await activate('fit'); assert.ok((await snapshot()).fit);
   assert.equal(await fingerprint(),before);
   pass('one-click expand and fit, anchored wheel, mouse pan, zoom buttons, identical world coordinates');
-
   await find('引力'); assert.equal(await command('result').count(),2);
   await page.getByRole('button',{name:U,exact:true}).click(); await ready();
   assert.equal((await snapshot()).selected,U);
@@ -93,7 +88,6 @@ async function desktop() {
   await page.keyboard.press('Enter');await ready();
   assert.equal((await snapshot()).selected,S);
   pass('duplicate names are independent, keyboard search goes to the exact file');
-
   const moved = '迁入/海岸/潮汐.md', changed = simple();
   changed.files=changed.files.map(p=>p===S?moved:p);
   changed.resolved={[moved]:{[T]:5},[T]:{[moved]:1}};
@@ -125,7 +119,6 @@ async function desktop() {
   await next(t);
   assert.equal((await snapshot()).notes,4);
   pass('external folder move, sync burst, metadata-only change, disappearing file, delete + create');
-
   await page.evaluate(async path=>{await Promise.all([qa.launch(path),qa.launch(path)]);},Z);
   await ready(); assert.equal((await snapshot()).selected,Z);
   assert.equal(await page.locator('.bf-map').count(),1);
@@ -145,7 +138,6 @@ async function desktop() {
   pass('map command reuse, current note, 12 close/reopen cycles and mock disable/re-enable cleanup');
   await t.end();
 }
-
 async function tablet() {
   const t=await harness(browser,gallery(),{w:1200,h:750,touch:true,dpr:2,dark:true});
   const {page,snapshot,activate,gesture,fingerprint}=t;
@@ -188,7 +180,6 @@ async function tablet() {
   pass('touch pan and two-finger pinch in both directions, center preserved, no stray tap, portrait and dark theme');
   await t.end();
 }
-
 async function narrow() {
   const t=await harness(browser,simple(),{w:390,h:780,touch:true,dpr:2});
   await t.activate('expand-all');
@@ -213,7 +204,6 @@ async function narrow() {
   pass('narrow phone, portrait, landscape and split-pane toolbar access');
   await t.end();
 }
-
 async function galleryAndErrors(){
   const t=await harness(browser,gallery(),{w:1440,h:880});
   await t.image('skeleton');
@@ -236,7 +226,6 @@ async function galleryAndErrors(){
   pass('self loop, empty library, visible error and recovery from an inconsistent snapshot');
   await t.end();
 }
-
 async function paged() {
   const t=await harness(browser,many(180,true),{w:1120,h:720});
   await t.activate('links');

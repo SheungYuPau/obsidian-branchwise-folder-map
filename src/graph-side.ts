@@ -1,6 +1,5 @@
 import {add,button,clearContent,listen,icon,pages} from './dom.ts';
 import {kindName,type Arc,type Network,type Vertex} from './network.ts';
-
 interface Actions {
   close(): void;
   focus(v: Vertex): void;
@@ -13,7 +12,6 @@ const size = 35;
 const describe = (e: Arc, v: Vertex) => e.kind === 'folder' ? (v === e.target ? '上级' : '下级') :
   e.kind === 'tag' ? '标签归属' : e.kind === 'missing' ? '未解析' : e.source === e.target ? '自引' :
   v === e.source ? '出链' : '入链';
-
 export class GraphSide {
   private side: HTMLElement;
   private actions: Actions;

@@ -1,11 +1,11 @@
 {
-  "version": "1.1.0",
-  "archiveSHA256": "13aad3f97d9703b7ff000403053a1ab6b76fdfa8ed07ec2236235128e15711d5",
-  "pluginBytes": 173662,
-  "input": "Offline Chromium, simulated Obsidian public API, synthetic paths and metadata only. CPU rate 4 is browser throttling. Milliseconds and JS heap sizes are observations, not operating limits.",
+  "version": "1.2.0",
+  "archiveSHA256": "cb8a8742709c0944934c8c27fee7ecd5b92f172f92999444774ba99ec74abdef",
+  "pluginBytes": 193659,
+  "input": "Offline Chromium, simulated Obsidian public API, synthetic data. Rate 4 means CDP 4x CPU throttle. Times are observations in ms. The zoom field times 36 wheel inputs and two more frames. finalFrameMs measures separately from the last input through the idle delay and next exact draw.",
   "rounds": [
     {
-      "browser": "148.0.7778.0",
+      "browser": "154.0.8037.57",
       "host": "Synthetic public API double · 1200×750 CSS px touch viewport · DPR 2 · software rendering",
       "force": [
         {
@@ -13,28 +13,29 @@
           "rate": 1,
           "baseHeapMiB": 2.2,
           "open": {
-            "readyMs": 47,
-            "elapsedMs": 352.7,
-            "frames": 20,
-            "p95FrameMs": 29.8,
-            "maxGapMs": 30.1
+            "readyMs": 44.9,
+            "elapsedMs": 1090.3,
+            "frames": 43,
+            "p95FrameMs": 35.9,
+            "maxGapMs": 44.8
           },
-          "openHeapMiB": 2.9,
-          "drawn": 2400,
+          "openHeapMiB": 3,
+          "drawn": 1600,
           "candidates": 2400,
           "zoom": {
-            "elapsedMs": 616.4,
+            "elapsedMs": 643.8,
             "frames": 38,
-            "p95FrameMs": 17.4,
-            "maxGapMs": 18.5
+            "p95FrameMs": 24.9,
+            "maxGapMs": 36.5,
+            "finalFrameMs": 148
           },
           "protectedFrames": 6,
           "reopen": [
-            43,
-            33,
-            29
+            41,
+            24,
+            44
           ],
-          "closedHeapMiB": 3.2,
+          "closedHeapMiB": 3.3,
           "retainedAfterClose": 0
         },
         {
@@ -42,28 +43,29 @@
           "rate": 4,
           "baseHeapMiB": 3.2,
           "open": {
-            "readyMs": 265.9,
-            "elapsedMs": 2479.1,
-            "frames": 98,
-            "p95FrameMs": 79.5,
-            "maxGapMs": 106.1
+            "readyMs": 483.9,
+            "elapsedMs": 14883.9,
+            "frames": 404,
+            "p95FrameMs": 179.8,
+            "maxGapMs": 357.7
           },
           "openHeapMiB": 5.4,
           "drawn": 1600,
           "candidates": 10000,
           "zoom": {
-            "elapsedMs": 712,
+            "elapsedMs": 1173,
             "frames": 38,
-            "p95FrameMs": 26.3,
-            "maxGapMs": 28.8
+            "p95FrameMs": 150.3,
+            "maxGapMs": 183.1,
+            "finalFrameMs": 362.1
           },
           "protectedFrames": 6,
           "reopen": [
-            42,
-            39,
-            43
+            282,
+            76,
+            64
           ],
-          "closedHeapMiB": 4.3,
+          "closedHeapMiB": 4.4,
           "retainedAfterClose": 0
         },
         {
@@ -71,28 +73,29 @@
           "rate": 1,
           "baseHeapMiB": 7.1,
           "open": {
-            "readyMs": 125.9,
-            "elapsedMs": 1220.4,
-            "frames": 63,
-            "p95FrameMs": 45.2,
-            "maxGapMs": 53.3
+            "readyMs": 310.8,
+            "elapsedMs": 12253.6,
+            "frames": 483,
+            "p95FrameMs": 92.9,
+            "maxGapMs": 178.9
           },
           "openHeapMiB": 15.1,
           "drawn": 1600,
           "candidates": 40000,
           "zoom": {
-            "elapsedMs": 623.5,
+            "elapsedMs": 1159.4,
             "frames": 38,
-            "p95FrameMs": 17,
-            "maxGapMs": 19.1
+            "p95FrameMs": 96.7,
+            "maxGapMs": 101.4,
+            "finalFrameMs": 203.8
           },
           "protectedFrames": 6,
           "reopen": [
-            16,
-            14,
-            14
+            26,
+            19,
+            33
           ],
-          "closedHeapMiB": 8.9,
+          "closedHeapMiB": 9,
           "retainedAfterClose": 0
         }
       ],
@@ -103,732 +106,25 @@
           "rate": 1,
           "baseHeapMiB": 7.3,
           "open": {
-            "elapsedMs": 121.2,
-            "frames": 8,
-            "p95FrameMs": 22.4,
-            "maxGapMs": 22.4
+            "elapsedMs": 275.8,
+            "frames": 16,
+            "p95FrameMs": 47.5,
+            "maxGapMs": 47.5
           },
           "expand": {
-            "elapsedMs": 114.4,
-            "frames": 6,
-            "p95FrameMs": 34.2,
-            "maxGapMs": 34.2
+            "elapsedMs": 288.3,
+            "frames": 14,
+            "p95FrameMs": 43.7,
+            "maxGapMs": 43.7
           },
           "visible": 20313,
           "openHeapMiB": 17.5,
           "zoom": {
-            "elapsedMs": 707.5,
+            "elapsedMs": 724.2,
             "frames": 44,
-            "p95FrameMs": 17.2,
-            "maxGapMs": 17.6
-          },
-          "closedHeapMiB": 9.2,
-          "reopenCycles": 4
-        },
-        {
-          "count": 10000,
-          "shape": "tree",
-          "rate": 4,
-          "baseHeapMiB": 4.6,
-          "open": {
-            "elapsedMs": 718,
-            "frames": 21,
-            "p95FrameMs": 70.9,
-            "maxGapMs": 356.5
-          },
-          "expand": {
-            "elapsedMs": 430.4,
-            "frames": 16,
-            "p95FrameMs": 68.9,
-            "maxGapMs": 68.9
-          },
-          "visible": 10313,
-          "openHeapMiB": 9.9,
-          "zoom": {
-            "elapsedMs": 775.8,
-            "frames": 44,
-            "p95FrameMs": 26.6,
-            "maxGapMs": 46.1
-          },
-          "closedHeapMiB": 6,
-          "reopenCycles": 4
-        },
-        {
-          "count": 6000,
-          "shape": "flat",
-          "rate": 4,
-          "baseHeapMiB": 3.2,
-          "open": {
-            "elapsedMs": 1010,
-            "frames": 30,
-            "p95FrameMs": 100.4,
-            "maxGapMs": 247.5
-          },
-          "expand": {
-            "elapsedMs": 466.8,
-            "frames": 14,
-            "p95FrameMs": 68,
-            "maxGapMs": 68
-          },
-          "visible": 6001,
-          "openHeapMiB": 6.3,
-          "zoom": {
-            "elapsedMs": 821.2,
-            "frames": 44,
-            "p95FrameMs": 25.9,
-            "maxGapMs": 46.7
-          },
-          "closedHeapMiB": 4.5,
-          "reopenCycles": 4
-        }
-      ],
-      "limits": {
-        "force": {
-          "nodes": "暂时无法显示图谱\n\n候选节点超过 100,000，已停止构图。请用路径筛选或关闭附件、标签后重试。\n\n重新读取\n筛选\n关闭图谱",
-          "edges": "暂时无法显示图谱\n\n连接超过 300,000，已停止构图。请缩小筛选范围，或切换到目录树。\n\n重新读取\n筛选\n关闭图谱"
-        },
-        "tree": {
-          "nodeMessage": "暂时无法显示地图\n\n节点数超过 100,000（含库根目录）。为保护内存已停止绘图，未显示截断的地图。\n\n重新读取\n关闭地图",
-          "edgeMessage": "有向边超过 300,000 条，已保留完整目录并暂停双链显示。",
-          "cancelledBuild": true
-        }
-      },
-      "graphChecks": [
-        "desktop sampled overview preserves the hovered incident set from mouse down through release",
-        "folder rename and deletion mid-drag, delayed movement after pressing, no stale pin on path reuse",
-        "arrow tips on incoming, outgoing, reciprocal and same-folder links follow touch drag, cache change queued until release",
-        "mouse light · 5 move frames and release for note and folder, exact solid endpoints, immutable data, pins and camera",
-        "touch dark · 5 move frames and release for note and folder, exact solid endpoints, immutable data, pins and camera",
-        "command and ribbon, hover, right-click, Shift-click, direct open, keyboard, two paths with duplicate names, 8 reopen cycles, disable and re-enable",
-        "all file toggles, tag search, hidden references stay hidden during drag, no phantom open/create, attachment, tag and missing drags, ordered color groups",
-        "arrows, adaptive text, visibility, opacity, fade, font, node size, line width, four forces, touch range, restart, pause and zoom invariance",
-        "CDP touch · one-finger background pan, two-finger pinch starting on a node, node drag then pinch, cancelled press, tap and opt-in direct open, portrait/landscape",
-        "external folder rename with pins, metadata storm, unresolved target becoming a note, deletion, explicit error and recovery"
-      ],
-      "treeChecks": [
-        "collapsed skeleton and local toggles preserve descendant choices",
-        "reveal all linked notes with one action, unrelated folders stay folded",
-        "directional aggregate → two full paths → reveal pair → inbound/outbound → existing file jump",
-        "one-click expand and fit, anchored wheel, mouse pan, zoom buttons, identical world coordinates",
-        "duplicate names are independent, keyboard search goes to the exact file",
-        "external folder move, sync burst, metadata-only change, disappearing file, delete + create",
-        "map command reuse, current note, 12 close/reopen cycles and mock disable/re-enable cleanup",
-        "touch pan and two-finger pinch in both directions, center preserved, no stray tap, portrait and dark theme",
-        "narrow phone, portrait, landscape and split-pane toolbar access",
-        "self loop, empty library, visible error and recovery from an inconsistent snapshot",
-        "arrow cap announced, all group and search results remain paginated"
-      ],
-      "strokes": [
-        {
-          "touch": false,
-          "dark": false,
-          "vertex": "观察/海岸/潮汐.md",
-          "frames": [
-            {
-              "progress": 0.2,
-              "up": false,
-              "x": 577.6096610769856,
-              "y": 213.21423970143235,
-              "lines": 7
-            },
-            {
-              "progress": 0.4,
-              "up": false,
-              "x": 595.6096610769856,
-              "y": 225.21423970143235,
-              "lines": 7
-            },
-            {
-              "progress": 0.65,
-              "up": false,
-              "x": 618.1096610769856,
-              "y": 240.21423970143235,
-              "lines": 7
-            },
-            {
-              "progress": 0.85,
-              "up": false,
-              "x": 636.1096610769856,
-              "y": 252.21423970143235,
-              "lines": 7
-            },
-            {
-              "progress": 1,
-              "up": false,
-              "x": 649.6096610769856,
-              "y": 261.21423970143235,
-              "lines": 7
-            },
-            {
-              "progress": 1,
-              "up": true,
-              "x": 649.6096610769856,
-              "y": 261.21423970143235,
-              "lines": 7
-            }
-          ],
-          "edges": [
-            {
-              "key": [
-                "原理/引力.md",
-                "观察/海岸/潮汐.md",
-                "reference",
-                1
-              ],
-              "count": 1,
-              "dash": [],
-              "width": 1.0541398525238037,
-              "alpha": 0.86,
-              "color": "#186bc5"
-            },
-            {
-              "key": [
-                "观察/海岸/沙丘.md",
-                "观察/海岸/潮汐.md",
-                "reference",
-                1
-              ],
-              "count": 1,
-              "dash": [],
-              "width": 1.0541398525238037,
-              "alpha": 0.86,
-              "color": "#186bc5"
-            },
-            {
-              "key": [
-                "观察/海岸/潮汐.md",
-                "原理/引力.md",
-                "reference",
-                2
-              ],
-              "count": 1,
-              "dash": [],
-              "width": 1.0541398525238037,
-              "alpha": 0.86,
-              "color": "#186bc5"
-            },
-            {
-              "key": [
-                "观察/海岸/潮汐.md",
-                "图集/海岸线.md",
-                "reference",
-                1
-              ],
-              "count": 1,
-              "dash": [],
-              "width": 1.0541398525238037,
-              "alpha": 0.86,
-              "color": "#186bc5"
-            },
-            {
-              "key": [
-                "观察/海岸/潮汐.md",
-                "观察/海岸/风浪.md",
-                "reference",
-                2
-              ],
-              "count": 1,
-              "dash": [],
-              "width": 1.0541398525238037,
-              "alpha": 0.86,
-              "color": "#186bc5"
-            },
-            {
-              "key": [
-                "记录/清晨.md",
-                "观察/海岸/潮汐.md",
-                "reference",
-                1
-              ],
-              "count": 1,
-              "dash": [],
-              "width": 1.0541398525238037,
-              "alpha": 0.86,
-              "color": "#186bc5"
-            },
-            {
-              "key": [
-                "\u0000folder:观察/海岸",
-                "观察/海岸/潮汐.md",
-                "folder",
-                1
-              ],
-              "count": 1,
-              "dash": [],
-              "width": 1.0541398525238037,
-              "alpha": 0.86,
-              "color": "#b64902"
-            }
-          ]
-        },
-        {
-          "touch": false,
-          "dark": false,
-          "vertex": "\u0000folder:观察/海岸",
-          "frames": [
-            {
-              "progress": 0.2,
-              "up": false,
-              "x": 457.40864488535135,
-              "y": 107.27056343687181,
-              "lines": 4
-            },
-            {
-              "progress": 0.4,
-              "up": false,
-              "x": 444.40864488535135,
-              "y": 114.07056648862962,
-              "lines": 4
-            },
-            {
-              "progress": 0.65,
-              "up": false,
-              "x": 428.15864488535135,
-              "y": 122.57056648862962,
-              "lines": 4
-            },
-            {
-              "progress": 0.85,
-              "up": false,
-              "x": 415.15864488535135,
-              "y": 129.37056954038744,
-              "lines": 4
-            },
-            {
-              "progress": 1,
-              "up": false,
-              "x": 405.40864488535135,
-              "y": 134.4705756439031,
-              "lines": 4
-            },
-            {
-              "progress": 1,
-              "up": true,
-              "x": 405.40864488535135,
-              "y": 134.4705756439031,
-              "lines": 4
-            }
-          ],
-          "edges": [
-            {
-              "key": [
-                "\u0000folder:观察/海岸",
-                "观察/海岸/沙丘.md",
-                "folder",
-                1
-              ],
-              "count": 1,
-              "dash": [],
-              "width": 1.0541398525238037,
-              "alpha": 0.86,
-              "color": "#b64902"
-            },
-            {
-              "key": [
-                "\u0000folder:观察/海岸",
-                "观察/海岸/潮汐.md",
-                "folder",
-                1
-              ],
-              "count": 1,
-              "dash": [],
-              "width": 1.0541398525238037,
-              "alpha": 0.86,
-              "color": "#b64902"
-            },
-            {
-              "key": [
-                "\u0000folder:观察/海岸",
-                "观察/海岸/风浪.md",
-                "folder",
-                1
-              ],
-              "count": 1,
-              "dash": [],
-              "width": 1.0541398525238037,
-              "alpha": 0.86,
-              "color": "#b64902"
-            },
-            {
-              "key": [
-                "\u0000folder:观察",
-                "\u0000folder:观察/海岸",
-                "folder",
-                1
-              ],
-              "count": 1,
-              "dash": [],
-              "width": 1.0541398525238037,
-              "alpha": 0.86,
-              "color": "#b64902"
-            }
-          ]
-        },
-        {
-          "touch": true,
-          "dark": true,
-          "vertex": "观察/海岸/潮汐.md",
-          "frames": [
-            {
-              "progress": 0.2,
-              "up": false,
-              "x": 577.8956103790954,
-              "y": 212.1436812607485,
-              "lines": 7
-            },
-            {
-              "progress": 0.4,
-              "up": false,
-              "x": 595.8956103790954,
-              "y": 224.1436812607485,
-              "lines": 7
-            },
-            {
-              "progress": 0.65,
-              "up": false,
-              "x": 618.3956103790954,
-              "y": 239.1436812607485,
-              "lines": 7
-            },
-            {
-              "progress": 0.85,
-              "up": false,
-              "x": 636.3956103790954,
-              "y": 251.1436812607485,
-              "lines": 7
-            },
-            {
-              "progress": 1,
-              "up": false,
-              "x": 649.8956103790954,
-              "y": 260.1436812607485,
-              "lines": 7
-            },
-            {
-              "progress": 1,
-              "up": true,
-              "x": 649.8956103790954,
-              "y": 260.1436812607485,
-              "lines": 7
-            }
-          ],
-          "edges": [
-            {
-              "key": [
-                "原理/引力.md",
-                "观察/海岸/潮汐.md",
-                "reference",
-                1
-              ],
-              "count": 1,
-              "dash": [],
-              "width": 1.0504016876220703,
-              "alpha": 0.86,
-              "color": "#71b4ff"
-            },
-            {
-              "key": [
-                "观察/海岸/沙丘.md",
-                "观察/海岸/潮汐.md",
-                "reference",
-                1
-              ],
-              "count": 1,
-              "dash": [],
-              "width": 1.0504016876220703,
-              "alpha": 0.86,
-              "color": "#71b4ff"
-            },
-            {
-              "key": [
-                "观察/海岸/潮汐.md",
-                "原理/引力.md",
-                "reference",
-                2
-              ],
-              "count": 1,
-              "dash": [],
-              "width": 1.0504016876220703,
-              "alpha": 0.86,
-              "color": "#71b4ff"
-            },
-            {
-              "key": [
-                "观察/海岸/潮汐.md",
-                "图集/海岸线.md",
-                "reference",
-                1
-              ],
-              "count": 1,
-              "dash": [],
-              "width": 1.0504016876220703,
-              "alpha": 0.86,
-              "color": "#71b4ff"
-            },
-            {
-              "key": [
-                "观察/海岸/潮汐.md",
-                "观察/海岸/风浪.md",
-                "reference",
-                2
-              ],
-              "count": 1,
-              "dash": [],
-              "width": 1.0504016876220703,
-              "alpha": 0.86,
-              "color": "#71b4ff"
-            },
-            {
-              "key": [
-                "记录/清晨.md",
-                "观察/海岸/潮汐.md",
-                "reference",
-                1
-              ],
-              "count": 1,
-              "dash": [],
-              "width": 1.0504016876220703,
-              "alpha": 0.86,
-              "color": "#71b4ff"
-            },
-            {
-              "key": [
-                "\u0000folder:观察/海岸",
-                "观察/海岸/潮汐.md",
-                "folder",
-                1
-              ],
-              "count": 1,
-              "dash": [],
-              "width": 1.0504016876220703,
-              "alpha": 0.86,
-              "color": "#f49a64"
-            }
-          ]
-        },
-        {
-          "touch": true,
-          "dark": true,
-          "vertex": "\u0000folder:观察/海岸",
-          "frames": [
-            {
-              "progress": 0.2,
-              "up": false,
-              "x": 458.32610580651703,
-              "y": 106.91326488579259,
-              "lines": 4
-            },
-            {
-              "progress": 0.4,
-              "up": false,
-              "x": 445.32610580651703,
-              "y": 113.71325267876131,
-              "lines": 4
-            },
-            {
-              "progress": 0.65,
-              "up": false,
-              "x": 429.07610580651703,
-              "y": 122.21325267876134,
-              "lines": 4
-            },
-            {
-              "progress": 0.85,
-              "up": false,
-              "x": 416.076105806517,
-              "y": 129.01325573051912,
-              "lines": 4
-            },
-            {
-              "progress": 1,
-              "up": false,
-              "x": 406.32610580651703,
-              "y": 134.11326183403474,
-              "lines": 4
-            },
-            {
-              "progress": 1,
-              "up": true,
-              "x": 406.32610580651703,
-              "y": 134.11326183403474,
-              "lines": 4
-            }
-          ],
-          "edges": [
-            {
-              "key": [
-                "\u0000folder:观察/海岸",
-                "观察/海岸/沙丘.md",
-                "folder",
-                1
-              ],
-              "count": 1,
-              "dash": [],
-              "width": 1.0504016876220703,
-              "alpha": 0.86,
-              "color": "#f49a64"
-            },
-            {
-              "key": [
-                "\u0000folder:观察/海岸",
-                "观察/海岸/潮汐.md",
-                "folder",
-                1
-              ],
-              "count": 1,
-              "dash": [],
-              "width": 1.0504016876220703,
-              "alpha": 0.86,
-              "color": "#f49a64"
-            },
-            {
-              "key": [
-                "\u0000folder:观察/海岸",
-                "观察/海岸/风浪.md",
-                "folder",
-                1
-              ],
-              "count": 1,
-              "dash": [],
-              "width": 1.0504016876220703,
-              "alpha": 0.86,
-              "color": "#f49a64"
-            },
-            {
-              "key": [
-                "\u0000folder:观察",
-                "\u0000folder:观察/海岸",
-                "folder",
-                1
-              ],
-              "count": 1,
-              "dash": [],
-              "width": 1.0504016876220703,
-              "alpha": 0.86,
-              "color": "#f49a64"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "browser": "148.0.7778.0",
-      "host": "Synthetic public API double · 1200×750 CSS px touch viewport · DPR 2 · software rendering",
-      "force": [
-        {
-          "count": 1200,
-          "rate": 1,
-          "baseHeapMiB": 2.2,
-          "open": {
-            "readyMs": 41.6,
-            "elapsedMs": 385.3,
-            "frames": 19,
-            "p95FrameMs": 84.8,
-            "maxGapMs": 84.8
-          },
-          "openHeapMiB": 2.9,
-          "drawn": 2400,
-          "candidates": 2400,
-          "zoom": {
-            "elapsedMs": 609.5,
-            "frames": 38,
-            "p95FrameMs": 18.1,
-            "maxGapMs": 23.4
-          },
-          "protectedFrames": 6,
-          "reopen": [
-            37,
-            35,
-            36
-          ],
-          "closedHeapMiB": 3.2,
-          "retainedAfterClose": 0
-        },
-        {
-          "count": 5000,
-          "rate": 4,
-          "baseHeapMiB": 3.2,
-          "open": {
-            "readyMs": 430.7,
-            "elapsedMs": 3062,
-            "frames": 113,
-            "p95FrameMs": 93.9,
-            "maxGapMs": 147.9
-          },
-          "openHeapMiB": 5.3,
-          "drawn": 1600,
-          "candidates": 10000,
-          "zoom": {
-            "elapsedMs": 701.2,
-            "frames": 38,
-            "p95FrameMs": 26.3,
-            "maxGapMs": 27.8
-          },
-          "protectedFrames": 6,
-          "reopen": [
-            58,
-            50,
-            90
-          ],
-          "closedHeapMiB": 4.3,
-          "retainedAfterClose": 0
-        },
-        {
-          "count": 20000,
-          "rate": 1,
-          "baseHeapMiB": 7.1,
-          "open": {
-            "readyMs": 162.7,
-            "elapsedMs": 1129.4,
-            "frames": 60,
-            "p95FrameMs": 48.3,
-            "maxGapMs": 57.5
-          },
-          "openHeapMiB": 15.1,
-          "drawn": 1600,
-          "candidates": 40000,
-          "zoom": {
-            "elapsedMs": 618.7,
-            "frames": 38,
-            "p95FrameMs": 16.9,
-            "maxGapMs": 16.9
-          },
-          "protectedFrames": 6,
-          "reopen": [
-            16,
-            14,
-            14
-          ],
-          "closedHeapMiB": 8.9,
-          "retainedAfterClose": 0
-        }
-      ],
-      "tree": [
-        {
-          "count": 20000,
-          "shape": "tree",
-          "rate": 1,
-          "baseHeapMiB": 7.3,
-          "open": {
-            "elapsedMs": 153,
-            "frames": 10,
-            "p95FrameMs": 22.8,
-            "maxGapMs": 22.8
-          },
-          "expand": {
-            "elapsedMs": 164,
-            "frames": 8,
-            "p95FrameMs": 25.3,
+            "p95FrameMs": 24.8,
             "maxGapMs": 25.3
           },
-          "visible": 20313,
-          "openHeapMiB": 17.5,
-          "zoom": {
-            "elapsedMs": 738.9,
-            "frames": 44,
-            "p95FrameMs": 18.9,
-            "maxGapMs": 51.2
-          },
           "closedHeapMiB": 9.2,
           "reopenCycles": 4
         },
@@ -838,26 +134,26 @@
           "rate": 4,
           "baseHeapMiB": 4.6,
           "open": {
-            "elapsedMs": 390.7,
-            "frames": 19,
-            "p95FrameMs": 73.9,
-            "maxGapMs": 73.9
+            "elapsedMs": 863.2,
+            "frames": 33,
+            "p95FrameMs": 98.2,
+            "maxGapMs": 152.4
           },
           "expand": {
-            "elapsedMs": 446.2,
-            "frames": 18,
-            "p95FrameMs": 113.4,
-            "maxGapMs": 113.4
+            "elapsedMs": 555.7,
+            "frames": 22,
+            "p95FrameMs": 65.1,
+            "maxGapMs": 85.5
           },
           "visible": 10313,
-          "openHeapMiB": 9.9,
+          "openHeapMiB": 10,
           "zoom": {
-            "elapsedMs": 810.6,
+            "elapsedMs": 1767.9,
             "frames": 44,
-            "p95FrameMs": 22.9,
-            "maxGapMs": 86.2
+            "p95FrameMs": 57.9,
+            "maxGapMs": 196.1
           },
-          "closedHeapMiB": 6,
+          "closedHeapMiB": 6.2,
           "reopenCycles": 4
         },
         {
@@ -866,40 +162,29 @@
           "rate": 4,
           "baseHeapMiB": 3.2,
           "open": {
-            "elapsedMs": 635,
-            "frames": 27,
-            "p95FrameMs": 59.6,
-            "maxGapMs": 67.5
+            "elapsedMs": 1033.7,
+            "frames": 30,
+            "p95FrameMs": 89.6,
+            "maxGapMs": 221.1
           },
           "expand": {
-            "elapsedMs": 451.3,
-            "frames": 17,
-            "p95FrameMs": 44.2,
-            "maxGapMs": 44.2
+            "elapsedMs": 952.2,
+            "frames": 21,
+            "p95FrameMs": 87.2,
+            "maxGapMs": 210.7
           },
           "visible": 6001,
-          "openHeapMiB": 6.3,
+          "openHeapMiB": 6.4,
           "zoom": {
-            "elapsedMs": 768.6,
+            "elapsedMs": 1327.7,
             "frames": 44,
-            "p95FrameMs": 22.7,
-            "maxGapMs": 45
+            "p95FrameMs": 43.5,
+            "maxGapMs": 80.7
           },
-          "closedHeapMiB": 4.5,
+          "closedHeapMiB": 4.6,
           "reopenCycles": 4
         }
       ],
-      "limits": {
-        "force": {
-          "nodes": "暂时无法显示图谱\n\n候选节点超过 100,000，已停止构图。请用路径筛选或关闭附件、标签后重试。\n\n重新读取\n筛选\n关闭图谱",
-          "edges": "暂时无法显示图谱\n\n连接超过 300,000，已停止构图。请缩小筛选范围，或切换到目录树。\n\n重新读取\n筛选\n关闭图谱"
-        },
-        "tree": {
-          "nodeMessage": "暂时无法显示地图\n\n节点数超过 100,000（含库根目录）。为保护内存已停止绘图，未显示截断的地图。\n\n重新读取\n关闭地图",
-          "edgeMessage": "有向边超过 300,000 条，已保留完整目录并暂停双链显示。",
-          "cancelledBuild": true
-        }
-      },
       "graphChecks": [
         "desktop sampled overview preserves the hovered incident set from mouse down through release",
         "folder rename and deletion mid-drag, delayed movement after pressing, no stale pin on path reuse",
@@ -934,43 +219,43 @@
             {
               "progress": 0.2,
               "up": false,
-              "x": 577.6096610769856,
-              "y": 213.21423970143235,
+              "x": 628.0397902736407,
+              "y": 215.76468175276437,
               "lines": 7
             },
             {
               "progress": 0.4,
               "up": false,
-              "x": 595.6096610769856,
-              "y": 225.21423970143235,
+              "x": 646.0397902736407,
+              "y": 227.76468175276437,
               "lines": 7
             },
             {
               "progress": 0.65,
               "up": false,
-              "x": 618.1096610769856,
-              "y": 240.21423970143235,
+              "x": 668.5397902736407,
+              "y": 242.76468175276437,
               "lines": 7
             },
             {
               "progress": 0.85,
               "up": false,
-              "x": 636.1096610769856,
-              "y": 252.21423970143235,
+              "x": 686.5397902736407,
+              "y": 254.76468175276437,
               "lines": 7
             },
             {
               "progress": 1,
               "up": false,
-              "x": 649.6096610769856,
-              "y": 261.21423970143235,
+              "x": 700.0397902736407,
+              "y": 263.7646817527644,
               "lines": 7
             },
             {
               "progress": 1,
               "up": true,
-              "x": 649.6096610769856,
-              "y": 261.21423970143235,
+              "x": 700.0397902736407,
+              "y": 263.7646817527644,
               "lines": 7
             }
           ],
@@ -984,7 +269,7 @@
               ],
               "count": 1,
               "dash": [],
-              "width": 1.0541398525238037,
+              "width": 1.0323477983474731,
               "alpha": 0.86,
               "color": "#186bc5"
             },
@@ -997,7 +282,7 @@
               ],
               "count": 1,
               "dash": [],
-              "width": 1.0541398525238037,
+              "width": 1.0323477983474731,
               "alpha": 0.86,
               "color": "#186bc5"
             },
@@ -1010,7 +295,7 @@
               ],
               "count": 1,
               "dash": [],
-              "width": 1.0541398525238037,
+              "width": 1.0323477983474731,
               "alpha": 0.86,
               "color": "#186bc5"
             },
@@ -1023,7 +308,7 @@
               ],
               "count": 1,
               "dash": [],
-              "width": 1.0541398525238037,
+              "width": 1.0323477983474731,
               "alpha": 0.86,
               "color": "#186bc5"
             },
@@ -1036,7 +321,7 @@
               ],
               "count": 1,
               "dash": [],
-              "width": 1.0541398525238037,
+              "width": 1.0323477983474731,
               "alpha": 0.86,
               "color": "#186bc5"
             },
@@ -1049,7 +334,7 @@
               ],
               "count": 1,
               "dash": [],
-              "width": 1.0541398525238037,
+              "width": 1.0323477983474731,
               "alpha": 0.86,
               "color": "#186bc5"
             },
@@ -1062,7 +347,7 @@
               ],
               "count": 1,
               "dash": [],
-              "width": 1.0541398525238037,
+              "width": 1.0323477983474731,
               "alpha": 0.86,
               "color": "#b64902"
             }
@@ -1076,43 +361,43 @@
             {
               "progress": 0.2,
               "up": false,
-              "x": 457.40864488535135,
-              "y": 107.27056343687181,
+              "x": 489.226129846611,
+              "y": 113.58804545102046,
               "lines": 4
             },
             {
               "progress": 0.4,
               "up": false,
-              "x": 444.40864488535135,
-              "y": 114.07056648862962,
+              "x": 476.226129846611,
+              "y": 120.38804850277828,
               "lines": 4
             },
             {
               "progress": 0.65,
               "up": false,
-              "x": 428.15864488535135,
-              "y": 122.57056648862962,
+              "x": 459.976129846611,
+              "y": 128.88804850277828,
               "lines": 4
             },
             {
               "progress": 0.85,
               "up": false,
-              "x": 415.15864488535135,
-              "y": 129.37056954038744,
+              "x": 446.97612984661106,
+              "y": 135.6880515545361,
               "lines": 4
             },
             {
               "progress": 1,
               "up": false,
-              "x": 405.40864488535135,
-              "y": 134.4705756439031,
+              "x": 437.226129846611,
+              "y": 140.78804239926262,
               "lines": 4
             },
             {
               "progress": 1,
               "up": true,
-              "x": 405.40864488535135,
-              "y": 134.4705756439031,
+              "x": 437.226129846611,
+              "y": 140.78804239926262,
               "lines": 4
             }
           ],
@@ -1126,7 +411,7 @@
               ],
               "count": 1,
               "dash": [],
-              "width": 1.0541398525238037,
+              "width": 1.0323477983474731,
               "alpha": 0.86,
               "color": "#b64902"
             },
@@ -1139,7 +424,7 @@
               ],
               "count": 1,
               "dash": [],
-              "width": 1.0541398525238037,
+              "width": 1.0323477983474731,
               "alpha": 0.86,
               "color": "#b64902"
             },
@@ -1152,7 +437,7 @@
               ],
               "count": 1,
               "dash": [],
-              "width": 1.0541398525238037,
+              "width": 1.0323477983474731,
               "alpha": 0.86,
               "color": "#b64902"
             },
@@ -1165,7 +450,7 @@
               ],
               "count": 1,
               "dash": [],
-              "width": 1.0541398525238037,
+              "width": 1.0323477983474731,
               "alpha": 0.86,
               "color": "#b64902"
             }
@@ -1179,43 +464,43 @@
             {
               "progress": 0.2,
               "up": false,
-              "x": 577.8956103790954,
-              "y": 212.1436812607485,
+              "x": 622.6506640869785,
+              "y": 195.32038045373815,
               "lines": 7
             },
             {
               "progress": 0.4,
               "up": false,
-              "x": 595.8956103790954,
-              "y": 224.1436812607485,
+              "x": 640.6506640869785,
+              "y": 207.32038045373815,
               "lines": 7
             },
             {
               "progress": 0.65,
               "up": false,
-              "x": 618.3956103790954,
-              "y": 239.1436812607485,
+              "x": 663.1506640869785,
+              "y": 222.32038045373818,
               "lines": 7
             },
             {
               "progress": 0.85,
               "up": false,
-              "x": 636.3956103790954,
-              "y": 251.1436812607485,
+              "x": 681.1506640869785,
+              "y": 234.32038045373818,
               "lines": 7
             },
             {
               "progress": 1,
               "up": false,
-              "x": 649.8956103790954,
-              "y": 260.1436812607485,
+              "x": 694.6506640869785,
+              "y": 243.32038045373818,
               "lines": 7
             },
             {
               "progress": 1,
               "up": true,
-              "x": 649.8956103790954,
-              "y": 260.1436812607485,
+              "x": 694.6506640869785,
+              "y": 243.32038045373818,
               "lines": 7
             }
           ],
@@ -1229,7 +514,7 @@
               ],
               "count": 1,
               "dash": [],
-              "width": 1.0504016876220703,
+              "width": 0.9467979669570923,
               "alpha": 0.86,
               "color": "#71b4ff"
             },
@@ -1242,7 +527,7 @@
               ],
               "count": 1,
               "dash": [],
-              "width": 1.0504016876220703,
+              "width": 0.9467979669570923,
               "alpha": 0.86,
               "color": "#71b4ff"
             },
@@ -1255,7 +540,7 @@
               ],
               "count": 1,
               "dash": [],
-              "width": 1.0504016876220703,
+              "width": 0.9467979669570923,
               "alpha": 0.86,
               "color": "#71b4ff"
             },
@@ -1268,7 +553,7 @@
               ],
               "count": 1,
               "dash": [],
-              "width": 1.0504016876220703,
+              "width": 0.9467979669570923,
               "alpha": 0.86,
               "color": "#71b4ff"
             },
@@ -1281,7 +566,7 @@
               ],
               "count": 1,
               "dash": [],
-              "width": 1.0504016876220703,
+              "width": 0.9467979669570923,
               "alpha": 0.86,
               "color": "#71b4ff"
             },
@@ -1294,7 +579,7 @@
               ],
               "count": 1,
               "dash": [],
-              "width": 1.0504016876220703,
+              "width": 0.9467979669570923,
               "alpha": 0.86,
               "color": "#71b4ff"
             },
@@ -1307,7 +592,7 @@
               ],
               "count": 1,
               "dash": [],
-              "width": 1.0504016876220703,
+              "width": 0.9467979669570923,
               "alpha": 0.86,
               "color": "#f49a64"
             }
@@ -1321,43 +606,43 @@
             {
               "progress": 0.2,
               "up": false,
-              "x": 458.32610580651703,
-              "y": 106.91326488579259,
+              "x": 506.4177737312309,
+              "y": 107.07779285916303,
               "lines": 4
             },
             {
               "progress": 0.4,
               "up": false,
-              "x": 445.32610580651703,
-              "y": 113.71325267876131,
+              "x": 493.4177737312309,
+              "y": 113.87779591092084,
               "lines": 4
             },
             {
               "progress": 0.65,
               "up": false,
-              "x": 429.07610580651703,
-              "y": 122.21325267876134,
+              "x": 477.1677737312309,
+              "y": 122.37779591092084,
               "lines": 4
             },
             {
               "progress": 0.85,
               "up": false,
-              "x": 416.076105806517,
-              "y": 129.01325573051912,
+              "x": 464.1677737312309,
+              "y": 129.17779896267865,
               "lines": 4
             },
             {
               "progress": 1,
               "up": false,
-              "x": 406.32610580651703,
-              "y": 134.11326183403474,
+              "x": 454.4177737312309,
+              "y": 134.27778980740524,
               "lines": 4
             },
             {
               "progress": 1,
               "up": true,
-              "x": 406.32610580651703,
-              "y": 134.11326183403474,
+              "x": 454.4177737312309,
+              "y": 134.27778980740524,
               "lines": 4
             }
           ],
@@ -1371,7 +656,7 @@
               ],
               "count": 1,
               "dash": [],
-              "width": 1.0504016876220703,
+              "width": 0.9467979669570923,
               "alpha": 0.86,
               "color": "#f49a64"
             },
@@ -1384,7 +669,7 @@
               ],
               "count": 1,
               "dash": [],
-              "width": 1.0504016876220703,
+              "width": 0.9467979669570923,
               "alpha": 0.86,
               "color": "#f49a64"
             },
@@ -1397,7 +682,7 @@
               ],
               "count": 1,
               "dash": [],
-              "width": 1.0504016876220703,
+              "width": 0.9467979669570923,
               "alpha": 0.86,
               "color": "#f49a64"
             },
@@ -1410,13 +695,24 @@
               ],
               "count": 1,
               "dash": [],
-              "width": 1.0504016876220703,
+              "width": 0.9467979669570923,
               "alpha": 0.86,
               "color": "#f49a64"
             }
           ]
         }
-      ]
+      ],
+      "limits": {
+        "force": {
+          "nodes": "暂时无法显示图谱\n\n候选节点超过 100,000，已停止构图。请用路径筛选或关闭附件、标签后重试。\n\n重新读取\n筛选\n关闭图谱",
+          "edges": "暂时无法显示图谱\n\n连接超过 300,000，已停止构图。请缩小筛选范围，或切换到目录树。\n\n重新读取\n筛选\n关闭图谱"
+        },
+        "tree": {
+          "nodeMessage": "暂时无法显示地图\n\n节点数超过 100,000（含库根目录）。为保护内存已停止绘图，未显示截断的地图。\n\n重新读取\n关闭地图",
+          "edgeMessage": "有向边超过 300,000 条，已保留完整目录并暂停双链显示。",
+          "cancelledBuild": true
+        }
+      }
     }
   ]
 }

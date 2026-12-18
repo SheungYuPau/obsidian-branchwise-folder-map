@@ -6,7 +6,6 @@ import {simple} from './fixtures.mjs';
 
 const browser=await openBrowser();
 const metrics={browser:browser.version(),environment:'Synthetic public API double, touch viewport 1200×750 CSS px, DPR 2',runs:[]};
-
 async function fill(page,count,shape) {
   return page.evaluate(({count,shape})=>{
     const root={path:'/',name:'',children:[]};
@@ -41,7 +40,6 @@ async function fill(page,count,shape) {
     return {last:paths.at(-1), total:count+dirs.size+1};
   },{count,shape});
 }
-
 async function measure(t,op) {
   return t.page.evaluate(async op=>{
     const start=performance.now();
@@ -73,7 +71,6 @@ async function heap(t) {
   await t.cdp.send('HeapProfiler.collectGarbage');
   return Math.round((await t.cdp.send('Runtime.getHeapUsage')).usedSize/1048576*10)/10;
 }
-
 async function run(count,shape,rate) {
   const t=await harness(browser,simple(),{w:1200,h:750,touch:true,dpr:2});
   const {page,cdp,snapshot}=t;

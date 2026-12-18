@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict';
 import {harness} from './browser-kit.mjs';
-
 export async function mapTest(browser,data,options={}) {
   const t=await harness(browser,data,{...options,mode:'graph'});
   const {page,ready,tick,cdp,activate}=t;
   const option=(name,i=0)=>page.locator('[data-option="'+name+'"]').nth(i);
   const settle=async(timeout=30000)=>{
     await ready(timeout);
-    await page.waitForFunction(()=>qa.map?.frames===0 && !qa.map.running,undefined,{timeout});
+    await page.waitForFunction(()=>qa.map && !qa.map.motion && !qa.map.running,undefined,{timeout});
     await tick();
   };
   const check=async(name,on)=>{
@@ -24,7 +23,7 @@ export async function mapTest(browser,data,options={}) {
   };
   const settings=async(tab=0)=>{
     if ((await t.snapshot()).panel!=='settings') await activate('settings');
-    await activate('tab-'+tab);
+    if(await t.command('tab-'+tab).getAttribute('aria-expanded')!=='true') await activate('tab-'+tab);
   };
   const close=async()=>{if((await t.snapshot()).panel!=='none') await activate('close-side');};
   const point=async(id)=>page.evaluate(id=>{
@@ -52,7 +51,6 @@ export async function mapTest(browser,data,options={}) {
   };
   return {...t,settle,option,fill,check,settings,close,point,touch,drag};
 }
-
 // Record the actual Canvas commands, including stroke style, before forwarding
 // them. No production test hook and no surrogate geometry are used here.
 export async function recordStrokes(page) {
@@ -112,7 +110,6 @@ export async function assertConnected(t,id,initial,dark) {
   if(initial) assert.deepEqual(s.connected.map(e=>e.key),initial.connected.map(e=>e.key));
   return s;
 }
-
 export const freezeEvidence=page=>page.evaluate(()=>{
   window.preservedGraph=qa.map.graph;
   window.preservedEdges=qa.map.graph.edges.slice();

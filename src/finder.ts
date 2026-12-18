@@ -1,6 +1,5 @@
 import {add, button, clearContent, listen, icon, pages} from './dom.ts';
 import {consume, matchPaths, pretty, type Tree, type Item} from './model.ts';
-
 const PAGE = 16;
 export class Finder {
   host: HTMLElement;

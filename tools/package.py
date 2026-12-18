@@ -10,7 +10,6 @@ import shutil
 import subprocess
 import tempfile
 import zipfile
-
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = json.loads((ROOT / 'manifest.json').read_text(encoding='utf-8'))
 PLUGIN = MANIFEST['id']
@@ -23,7 +22,6 @@ TARGET = ROOT / 'release' / f'{PLUGIN}-{VERSION}.zip'
 
 def digest(blob):
     return hashlib.sha256(blob).hexdigest()
-
 
 def contents():
     result = {}
@@ -38,7 +36,6 @@ def contents():
         result[f'{PLUGIN}/{name}'] = data
     return result
 
-
 def archive(files):
     """Store with fixed timestamps and mode bits for cross-platform byte identity."""
     output = io.BytesIO()
@@ -49,7 +46,6 @@ def archive(files):
             entry.external_attr = 0o100644 << 16
             target.writestr(entry, data)
     return output.getvalue()
-
 
 def verify(blob, files):
     if len(blob) >= 5 * 1024 * 1024:
@@ -64,10 +60,8 @@ def verify(blob, files):
                 raise ValueError(f'Changed contents at {path}')
     print(f'Verified {TARGET.name}, {len(blob)} bytes, SHA-256 {digest(blob)}', flush=True)
 
-
 def snapshot(base):
     return {str(p.relative_to(base)): digest(p.read_bytes()) for p in base.rglob('*') if p.is_file()}
-
 
 def exercise(blob, stress):
     # Work exclusively in an isolated directory allocated by this process.
@@ -89,6 +83,8 @@ def exercise(blob, stress):
         env = dict(os.environ, MAP_BUNDLE=str(plugins / PLUGIN))
         subprocess.run(['node', 'tests/browser.mjs'], check=True, cwd=ROOT, env=env)
         subprocess.run(['node', 'tests/graph.mjs'], check=True, cwd=ROOT, env=env)
+        subprocess.run(['node', 'tests/mobile.mjs'], check=True, cwd=ROOT, env=env)
+        subprocess.run(['node', 'tests/viewport.mjs'], check=True, cwd=ROOT, env=env)
         subprocess.run(['node', 'tests/disk.mjs'], check=True, cwd=ROOT, env=env)
         if stress:
             subprocess.run(['node', 'tests/graph-stress.mjs'], check=True, cwd=ROOT, env=env)
@@ -102,7 +98,6 @@ def exercise(blob, stress):
         if snapshot(vault) != before:
             raise ValueError('A non-plugin sample file changed during the test')
         print('Extracted ZIP exercised in Chromium. Clean sample tree restored byte-for-byte.')
-
 
 def main():
     args = argparse.ArgumentParser()
@@ -121,7 +116,6 @@ def main():
     verify(blob, files)
     if flags.exercise:
         exercise(blob, flags.stress)
-
 
 if __name__ == '__main__':
     main()

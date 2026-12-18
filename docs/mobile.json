@@ -1,0 +1,2076 @@
+{
+  "browser": "154.0.8037.57",
+  "mode": "Offline Chromium, synthetic public API double, CDP touch",
+  "sizes": [
+    {
+      "tag": "low-zoom-pinch-release",
+      "outer": [
+        0,
+        0,
+        390,
+        800,
+        0,
+        800
+      ],
+      "stage": [
+        0,
+        57,
+        390,
+        582
+      ],
+      "canvas": [
+        1170,
+        1746
+      ],
+      "dock": [
+        8,
+        65,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 12,
+      "resizes": 1,
+      "hostChanges": 1,
+      "errors": []
+    },
+    {
+      "tag": "low-zoom-pan-release",
+      "outer": [
+        0,
+        0,
+        390,
+        800,
+        0,
+        800
+      ],
+      "stage": [
+        0,
+        57,
+        390,
+        582
+      ],
+      "canvas": [
+        1170,
+        1746
+      ],
+      "dock": [
+        8,
+        65,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 13,
+      "resizes": 1,
+      "hostChanges": 1,
+      "errors": []
+    },
+    {
+      "tag": "low-zoom-settings",
+      "outer": [
+        0,
+        0,
+        390,
+        800,
+        0,
+        800
+      ],
+      "stage": [
+        0,
+        57,
+        390,
+        582
+      ],
+      "canvas": [
+        1170,
+        1746
+      ],
+      "dock": [
+        8,
+        65,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 14,
+      "resizes": 1,
+      "hostChanges": 1,
+      "errors": []
+    },
+    {
+      "tag": "low-zoom-closed",
+      "outer": [
+        0,
+        0,
+        390,
+        800,
+        0,
+        800
+      ],
+      "stage": [
+        0,
+        57,
+        390,
+        582
+      ],
+      "canvas": [
+        1170,
+        1746
+      ],
+      "dock": [
+        8,
+        65,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 15,
+      "resizes": 1,
+      "hostChanges": 1,
+      "errors": []
+    },
+    {
+      "tag": "initial",
+      "outer": [
+        0,
+        0,
+        390,
+        800,
+        0,
+        800
+      ],
+      "stage": [
+        0,
+        57,
+        390,
+        608
+      ],
+      "canvas": [
+        1170,
+        1824
+      ],
+      "dock": [
+        8,
+        65,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 0,
+      "resizes": 1,
+      "hostChanges": 1,
+      "errors": []
+    },
+    {
+      "tag": "drag-to-edge",
+      "outer": [
+        0,
+        0,
+        390,
+        800,
+        0,
+        800
+      ],
+      "stage": [
+        0,
+        57,
+        390,
+        608
+      ],
+      "canvas": [
+        1170,
+        1824
+      ],
+      "dock": [
+        332,
+        499,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 0,
+      "resizes": 1,
+      "hostChanges": 1,
+      "errors": []
+    },
+    {
+      "tag": "compact",
+      "outer": [
+        0,
+        0,
+        390,
+        800,
+        0,
+        800
+      ],
+      "stage": [
+        0,
+        57,
+        390,
+        608
+      ],
+      "canvas": [
+        1170,
+        1824
+      ],
+      "dock": [
+        105,
+        499,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 1,
+      "resizes": 1,
+      "hostChanges": 1,
+      "errors": []
+    },
+    {
+      "tag": "display",
+      "outer": [
+        0,
+        0,
+        390,
+        800,
+        0,
+        800
+      ],
+      "stage": [
+        0,
+        57,
+        390,
+        608
+      ],
+      "canvas": [
+        1170,
+        1824
+      ],
+      "dock": [
+        105,
+        499,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 1,
+      "resizes": 1,
+      "hostChanges": 1,
+      "errors": []
+    },
+    {
+      "tag": "320/640/true",
+      "outer": [
+        0,
+        0,
+        320,
+        640,
+        0,
+        640
+      ],
+      "stage": [
+        0,
+        57,
+        320,
+        448
+      ],
+      "canvas": [
+        960,
+        1344
+      ],
+      "dock": [
+        67,
+        339,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 44,
+      "resizes": 2,
+      "hostChanges": 2,
+      "errors": []
+    },
+    {
+      "tag": "320/640/false",
+      "outer": [
+        0,
+        0,
+        320,
+        640,
+        0,
+        640
+      ],
+      "stage": [
+        0,
+        57,
+        320,
+        448
+      ],
+      "canvas": [
+        960,
+        1344
+      ],
+      "dock": [
+        67,
+        339,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 48,
+      "resizes": 2,
+      "hostChanges": 2,
+      "errors": []
+    },
+    {
+      "tag": "640/320/true",
+      "outer": [
+        0,
+        0,
+        640,
+        320,
+        0,
+        320
+      ],
+      "stage": [
+        0,
+        49,
+        640,
+        144
+      ],
+      "canvas": [
+        1920,
+        432
+      ],
+      "dock": [
+        67,
+        66,
+        54,
+        123
+      ],
+      "clear": true,
+      "draws": 53,
+      "resizes": 3,
+      "hostChanges": 3,
+      "errors": []
+    },
+    {
+      "tag": "640/320/false",
+      "outer": [
+        0,
+        0,
+        640,
+        320,
+        0,
+        320
+      ],
+      "stage": [
+        0,
+        49,
+        640,
+        144
+      ],
+      "canvas": [
+        1920,
+        432
+      ],
+      "dock": [
+        67,
+        66,
+        54,
+        123
+      ],
+      "clear": true,
+      "draws": 57,
+      "resizes": 3,
+      "hostChanges": 3,
+      "errors": []
+    },
+    {
+      "tag": "800/390/true",
+      "outer": [
+        0,
+        0,
+        800,
+        390,
+        0,
+        390
+      ],
+      "stage": [
+        0,
+        49,
+        490,
+        231
+      ],
+      "canvas": [
+        1470,
+        693
+      ],
+      "dock": [
+        67,
+        66,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 63,
+      "resizes": 5,
+      "hostChanges": 4,
+      "errors": []
+    },
+    {
+      "tag": "800/390/false",
+      "outer": [
+        0,
+        0,
+        800,
+        390,
+        0,
+        390
+      ],
+      "stage": [
+        0,
+        49,
+        800,
+        231
+      ],
+      "canvas": [
+        2400,
+        693
+      ],
+      "dock": [
+        67,
+        66,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 68,
+      "resizes": 6,
+      "hostChanges": 4,
+      "errors": []
+    },
+    {
+      "tag": "734/468/true",
+      "outer": [
+        0,
+        0,
+        734,
+        468,
+        0,
+        468
+      ],
+      "stage": [
+        0,
+        49,
+        734,
+        292
+      ],
+      "canvas": [
+        2202,
+        876
+      ],
+      "dock": [
+        67,
+        66,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 73,
+      "resizes": 7,
+      "hostChanges": 5,
+      "errors": []
+    },
+    {
+      "tag": "734/468/false",
+      "outer": [
+        0,
+        0,
+        734,
+        468,
+        0,
+        468
+      ],
+      "stage": [
+        0,
+        49,
+        734,
+        292
+      ],
+      "canvas": [
+        2202,
+        876
+      ],
+      "dock": [
+        67,
+        66,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 77,
+      "resizes": 7,
+      "hostChanges": 5,
+      "errors": []
+    },
+    {
+      "tag": "736/366/true",
+      "outer": [
+        0,
+        0,
+        736,
+        366,
+        0,
+        366
+      ],
+      "stage": [
+        0,
+        49,
+        426,
+        207
+      ],
+      "canvas": [
+        1278,
+        621
+      ],
+      "dock": [
+        67,
+        66,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 83,
+      "resizes": 9,
+      "hostChanges": 6,
+      "errors": []
+    },
+    {
+      "tag": "736/366/false",
+      "outer": [
+        0,
+        0,
+        736,
+        366,
+        0,
+        366
+      ],
+      "stage": [
+        0,
+        49,
+        736,
+        207
+      ],
+      "canvas": [
+        2208,
+        621
+      ],
+      "dock": [
+        67,
+        66,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 88,
+      "resizes": 10,
+      "hostChanges": 6,
+      "errors": []
+    },
+    {
+      "tag": "390/800/true",
+      "outer": [
+        0,
+        0,
+        390,
+        800,
+        0,
+        800
+      ],
+      "stage": [
+        0,
+        57,
+        390,
+        608
+      ],
+      "canvas": [
+        1170,
+        1824
+      ],
+      "dock": [
+        67,
+        74,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 93,
+      "resizes": 11,
+      "hostChanges": 7,
+      "errors": []
+    },
+    {
+      "tag": "390/800/false",
+      "outer": [
+        0,
+        0,
+        390,
+        800,
+        0,
+        800
+      ],
+      "stage": [
+        0,
+        57,
+        390,
+        608
+      ],
+      "canvas": [
+        1170,
+        1824
+      ],
+      "dock": [
+        67,
+        74,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 97,
+      "resizes": 11,
+      "hostChanges": 7,
+      "errors": []
+    },
+    {
+      "tag": "host-nav-hidden",
+      "outer": [
+        0,
+        0,
+        390,
+        800,
+        0,
+        800
+      ],
+      "stage": [
+        0,
+        57,
+        390,
+        608
+      ],
+      "canvas": [
+        1170,
+        1824
+      ],
+      "dock": [
+        67,
+        74,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 99,
+      "resizes": 11,
+      "hostChanges": 7,
+      "errors": []
+    },
+    {
+      "tag": "host-already-inset",
+      "outer": [
+        0,
+        0,
+        390,
+        716,
+        0,
+        800
+      ],
+      "stage": [
+        0,
+        57,
+        390,
+        608
+      ],
+      "canvas": [
+        1170,
+        1824
+      ],
+      "dock": [
+        67,
+        74,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 101,
+      "resizes": 13,
+      "hostChanges": 9,
+      "errors": []
+    },
+    {
+      "tag": "host-overlay-restored",
+      "outer": [
+        0,
+        0,
+        390,
+        800,
+        0,
+        800
+      ],
+      "stage": [
+        0,
+        57,
+        390,
+        608
+      ],
+      "canvas": [
+        1170,
+        1824
+      ],
+      "dock": [
+        67,
+        74,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 103,
+      "resizes": 15,
+      "hostChanges": 11,
+      "errors": []
+    },
+    {
+      "tag": "tree-detail-29",
+      "outer": [
+        0,
+        0,
+        390,
+        800,
+        0,
+        800
+      ],
+      "stage": [
+        0,
+        59,
+        390,
+        347.703125
+      ],
+      "canvas": [
+        1170,
+        1044
+      ],
+      "dock": [
+        8,
+        67,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 10,
+      "resizes": 2,
+      "hostChanges": 1,
+      "errors": []
+    },
+    {
+      "tag": "tree-rotate-800",
+      "outer": [
+        0,
+        0,
+        800,
+        390,
+        0,
+        390
+      ],
+      "stage": [
+        0,
+        49,
+        490,
+        214
+      ],
+      "canvas": [
+        1470,
+        642
+      ],
+      "dock": [
+        8,
+        57,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 14,
+      "resizes": 3,
+      "hostChanges": 2,
+      "errors": []
+    },
+    {
+      "tag": "tree-rotate-640",
+      "outer": [
+        0,
+        0,
+        640,
+        320,
+        0,
+        320
+      ],
+      "stage": [
+        0,
+        49,
+        330,
+        144
+      ],
+      "canvas": [
+        990,
+        432
+      ],
+      "dock": [
+        8,
+        57,
+        54,
+        123
+      ],
+      "clear": true,
+      "draws": 19,
+      "resizes": 4,
+      "hostChanges": 3,
+      "errors": []
+    },
+    {
+      "tag": "tree-rotate-390",
+      "outer": [
+        0,
+        0,
+        390,
+        800,
+        0,
+        800
+      ],
+      "stage": [
+        0,
+        59,
+        390,
+        347.703125
+      ],
+      "canvas": [
+        1170,
+        1044
+      ],
+      "dock": [
+        8,
+        67,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 24,
+      "resizes": 5,
+      "hostChanges": 4,
+      "errors": []
+    },
+    {
+      "tag": "tree-nav-hidden",
+      "outer": [
+        0,
+        0,
+        390,
+        800,
+        0,
+        800
+      ],
+      "stage": [
+        0,
+        59,
+        390,
+        347.703125
+      ],
+      "canvas": [
+        1170,
+        1044
+      ],
+      "dock": [
+        8,
+        67,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 26,
+      "resizes": 5,
+      "hostChanges": 4,
+      "errors": []
+    },
+    {
+      "tag": "tree-nav-back",
+      "outer": [
+        0,
+        0,
+        390,
+        800,
+        0,
+        800
+      ],
+      "stage": [
+        0,
+        59,
+        390,
+        347.703125
+      ],
+      "canvas": [
+        1170,
+        1044
+      ],
+      "dock": [
+        8,
+        67,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 26,
+      "resizes": 5,
+      "hostChanges": 4,
+      "errors": []
+    },
+    {
+      "tag": "drag-rest",
+      "outer": [
+        0,
+        0,
+        820,
+        640,
+        0,
+        640
+      ],
+      "stage": [
+        0,
+        57,
+        820,
+        463
+      ],
+      "canvas": [
+        2460,
+        1389
+      ],
+      "dock": [
+        8,
+        65,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 61,
+      "resizes": 3,
+      "hostChanges": 1,
+      "errors": []
+    },
+    {
+      "tag": "wake-then-sleep",
+      "outer": [
+        0,
+        0,
+        820,
+        640,
+        0,
+        640
+      ],
+      "stage": [
+        0,
+        57,
+        820,
+        463
+      ],
+      "canvas": [
+        2460,
+        1389
+      ],
+      "dock": [
+        8,
+        65,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 126,
+      "resizes": 5,
+      "hostChanges": 1,
+      "errors": []
+    },
+    {
+      "tag": "visible-tab",
+      "outer": [
+        0,
+        0,
+        820,
+        640,
+        0,
+        640
+      ],
+      "stage": [
+        0,
+        57,
+        820,
+        463
+      ],
+      "canvas": [
+        2460,
+        1389
+      ],
+      "dock": [
+        8,
+        65,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 141,
+      "resizes": 7,
+      "hostChanges": 3,
+      "errors": []
+    },
+    {
+      "tag": "historical-oscillation-800",
+      "outer": [
+        0,
+        0,
+        800,
+        390,
+        0,
+        390
+      ],
+      "stage": [
+        0,
+        49,
+        800,
+        211
+      ],
+      "canvas": [
+        2400,
+        633
+      ],
+      "dock": [
+        8,
+        57,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 3,
+      "resizes": 2,
+      "hostChanges": 2,
+      "errors": []
+    },
+    {
+      "tag": "edge-budget-crossed-800",
+      "outer": [
+        0,
+        0,
+        800,
+        390,
+        0,
+        390
+      ],
+      "stage": [
+        0,
+        49,
+        800,
+        211
+      ],
+      "canvas": [
+        2400,
+        633
+      ],
+      "dock": [
+        8,
+        57,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 13,
+      "resizes": 2,
+      "hostChanges": 2,
+      "errors": []
+    },
+    {
+      "tag": "historical-oscillation-390",
+      "outer": [
+        0,
+        0,
+        390,
+        800,
+        0,
+        800
+      ],
+      "stage": [
+        0,
+        57,
+        390,
+        582
+      ],
+      "canvas": [
+        1170,
+        1746
+      ],
+      "dock": [
+        8,
+        65,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 16,
+      "resizes": 3,
+      "hostChanges": 3,
+      "errors": []
+    },
+    {
+      "tag": "edge-budget-crossed-390",
+      "outer": [
+        0,
+        0,
+        390,
+        800,
+        0,
+        800
+      ],
+      "stage": [
+        0,
+        57,
+        390,
+        582
+      ],
+      "canvas": [
+        1170,
+        1746
+      ],
+      "dock": [
+        8,
+        65,
+        54,
+        162
+      ],
+      "clear": true,
+      "draws": 26,
+      "resizes": 3,
+      "hostChanges": 3,
+      "errors": []
+    }
+  ],
+  "quality": [
+    {
+      "count": 550,
+      "edges": 1100,
+      "dark": false,
+      "dpr": 3,
+      "stage": [
+        390,
+        608
+      ],
+      "pixels": [
+        1170,
+        1824
+      ],
+      "labels": 4,
+      "visible": 550,
+      "arcs": 550,
+      "squares": 0,
+      "font": 11,
+      "line": 0.32666666666666666,
+      "zoom": 0.035,
+      "group": 4,
+      "alpha": [
+        0.96,
+        0.96,
+        0.96,
+        0.96
+      ],
+      "clear": true,
+      "crowded": false
+    },
+    {
+      "count": 550,
+      "edges": 1100,
+      "dark": false,
+      "dpr": 3,
+      "stage": [
+        390,
+        608
+      ],
+      "pixels": [
+        1170,
+        1824
+      ],
+      "labels": 5,
+      "visible": 550,
+      "arcs": 550,
+      "squares": 0,
+      "font": 11,
+      "line": 0.32666666666666666,
+      "zoom": 0.052,
+      "group": 5,
+      "alpha": [
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96
+      ],
+      "clear": true,
+      "crowded": false
+    },
+    {
+      "count": 550,
+      "edges": 1101,
+      "dark": true,
+      "dpr": 3,
+      "stage": [
+        390,
+        608
+      ],
+      "pixels": [
+        1170,
+        1824
+      ],
+      "labels": 4,
+      "visible": 550,
+      "arcs": 550,
+      "squares": 0,
+      "font": 11,
+      "line": 0.32666666666666666,
+      "zoom": 0.035,
+      "group": 4,
+      "alpha": [
+        0.96,
+        0.96,
+        0.96,
+        0.96
+      ],
+      "clear": true,
+      "crowded": false
+    },
+    {
+      "count": 550,
+      "edges": 1101,
+      "dark": true,
+      "dpr": 3,
+      "stage": [
+        390,
+        608
+      ],
+      "pixels": [
+        1170,
+        1824
+      ],
+      "labels": 5,
+      "visible": 550,
+      "arcs": 550,
+      "squares": 0,
+      "font": 11,
+      "line": 0.32666666666666666,
+      "zoom": 0.052,
+      "group": 5,
+      "alpha": [
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96
+      ],
+      "clear": true,
+      "crowded": false
+    },
+    {
+      "count": 3500,
+      "edges": 0,
+      "dark": true,
+      "dpr": 3,
+      "stage": [
+        390,
+        608
+      ],
+      "pixels": [
+        1170,
+        1824
+      ],
+      "labels": 10,
+      "visible": 3500,
+      "arcs": 3500,
+      "squares": 0,
+      "font": 11,
+      "line": 0.72,
+      "zoom": 0.035,
+      "group": 10,
+      "alpha": [
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96
+      ],
+      "clear": true,
+      "crowded": false
+    },
+    {
+      "count": 3500,
+      "edges": 0,
+      "dark": true,
+      "dpr": 3,
+      "stage": [
+        390,
+        608
+      ],
+      "pixels": [
+        1170,
+        1824
+      ],
+      "labels": 10,
+      "visible": 3427,
+      "arcs": 3427,
+      "squares": 0,
+      "font": 11,
+      "line": 0.72,
+      "zoom": 0.052,
+      "group": 10,
+      "alpha": [
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96
+      ],
+      "clear": true,
+      "crowded": false
+    },
+    {
+      "count": 3501,
+      "edges": 0,
+      "dark": false,
+      "dpr": 3,
+      "stage": [
+        390,
+        608
+      ],
+      "pixels": [
+        1170,
+        1824
+      ],
+      "labels": 10,
+      "visible": 3501,
+      "arcs": 3501,
+      "squares": 0,
+      "font": 11,
+      "line": 0.72,
+      "zoom": 0.035,
+      "group": 10,
+      "alpha": [
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96
+      ],
+      "clear": true,
+      "crowded": false
+    },
+    {
+      "count": 3501,
+      "edges": 0,
+      "dark": false,
+      "dpr": 3,
+      "stage": [
+        390,
+        608
+      ],
+      "pixels": [
+        1170,
+        1824
+      ],
+      "labels": 10,
+      "visible": 3427,
+      "arcs": 3427,
+      "squares": 0,
+      "font": 11,
+      "line": 0.72,
+      "zoom": 0.052,
+      "group": 10,
+      "alpha": [
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96
+      ],
+      "clear": true,
+      "crowded": false
+    },
+    {
+      "count": 5000,
+      "edges": 10000,
+      "dark": true,
+      "dpr": 3,
+      "stage": [
+        390,
+        582
+      ],
+      "pixels": [
+        1170,
+        1746
+      ],
+      "labels": 6,
+      "visible": 5000,
+      "arcs": 5000,
+      "squares": 0,
+      "font": 11,
+      "line": 0.32666666666666666,
+      "zoom": 0.035,
+      "group": 6,
+      "alpha": [
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96
+      ],
+      "clear": true,
+      "crowded": false
+    },
+    {
+      "count": 5000,
+      "edges": 10000,
+      "dark": true,
+      "dpr": 3,
+      "stage": [
+        390,
+        582
+      ],
+      "pixels": [
+        1170,
+        1746
+      ],
+      "labels": 6,
+      "visible": 5000,
+      "arcs": 5000,
+      "squares": 0,
+      "font": 11,
+      "line": 0.32666666666666666,
+      "zoom": 0.052,
+      "group": 6,
+      "alpha": [
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96,
+        0.96
+      ],
+      "clear": true,
+      "crowded": false
+    }
+  ],
+  "rest": [
+    {
+      "heat": 1,
+      "after": 1,
+      "raf": 0,
+      "draws": 0,
+      "pending": true,
+      "sameGraph": true
+    }
+  ],
+  "tree": [
+    {
+      "k": 0.25,
+      "projected": [
+        51.5,
+        9.5
+      ],
+      "box": [
+        51.5,
+        9.5
+      ],
+      "names": [
+        {
+          "str": "潮汐海…稿",
+          "width": 39.97468566894531,
+          "limit": 44.805,
+          "font": 8.36
+        }
+      ],
+      "empty": false,
+      "overlap": false
+    },
+    {
+      "k": 0.29,
+      "projected": [
+        59.739999999999995,
+        11.02
+      ],
+      "box": [
+        59.74000000000001,
+        11.019999999999982
+      ],
+      "names": [
+        {
+          "str": "潮汐海…稿",
+          "width": 43.119293212890625,
+          "limit": 51.9738,
+          "font": 9
+        }
+      ],
+      "empty": false,
+      "overlap": false
+    },
+    {
+      "k": 0.39000000000000007,
+      "projected": [
+        80.34000000000002,
+        14.820000000000002
+      ],
+      "box": [
+        80.34000000000003,
+        14.819999999999993
+      ],
+      "names": [
+        {
+          "str": "潮汐海岸…终稿",
+          "width": 71.30519104003906,
+          "limit": 71.34000000000002,
+          "font": 10.502
+        }
+      ],
+      "empty": false,
+      "overlap": false
+    },
+    {
+      "k": 0.59,
+      "projected": [
+        121.53999999999999,
+        22.419999999999998
+      ],
+      "box": [
+        121.53999999999999,
+        22.420000000000016
+      ],
+      "names": [
+        {
+          "str": "潮汐海岸长期…岸终稿",
+          "width": 104.48817443847656,
+          "limit": 112.53999999999999,
+          "font": 10.68
+        }
+      ],
+      "empty": false,
+      "overlap": false
+    },
+    {
+      "k": 0.6100000000000001,
+      "projected": [
+        125.66000000000003,
+        23.180000000000003
+      ],
+      "names": [
+        {
+          "str": "潮汐海岸长期…岸终稿",
+          "width": 102.74565807965519,
+          "limit": 104.92000246047974,
+          "font": 10.499991246235371
+        }
+      ],
+      "empty": false,
+      "overlap": false
+    },
+    {
+      "k": 1.2,
+      "projected": [
+        247.2,
+        45.6
+      ],
+      "names": [
+        {
+          "str": "潮汐海岸长期观测记录…岸终稿",
+          "width": 203.76051095961157,
+          "limit": 206.39999453226727,
+          "font": 14.783999608357748
+        }
+      ],
+      "empty": false,
+      "overlap": false
+    },
+    {
+      "k": 0.29,
+      "projected": [
+        59.739999999999995,
+        11.02
+      ],
+      "box": [
+        59.74000000000001,
+        11.019999999999982
+      ],
+      "names": [
+        {
+          "str": "潮汐海…稿",
+          "width": 43.119293212890625,
+          "limit": 51.9738,
+          "font": 9
+        }
+      ],
+      "empty": false,
+      "overlap": false
+    }
+  ],
+  "wheel": [
+    {
+      "start": 0.035,
+      "scale": 0.035,
+      "frames": 36,
+      "p95Ms": 23,
+      "maxMs": 24,
+      "finalFrameMs": 150,
+      "largest": 1.6513613362224526,
+      "smallest": 0.7781779915947539,
+      "css": ""
+    },
+    {
+      "start": 0.052,
+      "scale": 0.052,
+      "frames": 36,
+      "p95Ms": 27,
+      "maxMs": 27,
+      "finalFrameMs": 149,
+      "largest": 1.651361336222453,
+      "smallest": 0.7781779915947538,
+      "css": ""
+    }
+  ],
+  "releaseMs": 48,
+  "pinch": [
+    {
+      "delta": 2.5944137081947198e-05,
+      "k": 0.05488888888888888,
+      "preview": 1.0555555555555556,
+      "css": "translate3d(-10.8333px, -16px, 0px) scale(1.05556)",
+      "ratio": 3,
+      "width": 390,
+      "height": 582,
+      "draws": 9,
+      "host": 1
+    },
+    {
+      "delta": 1.3196302335208166e-05,
+      "k": 0.05922222222222221,
+      "preview": 1.1388888888888886,
+      "css": "translate3d(-27.0833px, -40px, 0px) scale(1.13889)",
+      "ratio": 3,
+      "width": 390,
+      "height": 582,
+      "draws": 9,
+      "host": 1
+    },
+    {
+      "delta": 1.23854568674447e-05,
+      "k": 0.06355555555555556,
+      "preview": 1.2222222222222223,
+      "css": "translate3d(-43.3333px, -64px, 0px) scale(1.22222)",
+      "ratio": 3,
+      "width": 390,
+      "height": 582,
+      "draws": 9,
+      "host": 1
+    },
+    {
+      "delta": 0,
+      "k": 0.06716666666666667,
+      "preview": 1,
+      "css": "",
+      "ratio": 3,
+      "width": 390,
+      "height": 582,
+      "draws": 10,
+      "host": 1
+    },
+    {
+      "delta": 1.800492397576863e-05,
+      "k": 0.0715,
+      "preview": 1.064516129032258,
+      "css": "translate3d(-12.5806px, -18.5806px, 0px) scale(1.06452)",
+      "ratio": 3,
+      "width": 390,
+      "height": 582,
+      "draws": 10,
+      "host": 1
+    },
+    {
+      "delta": 1.4849746813857157e-05,
+      "k": 0.07655555555555554,
+      "preview": 1.139784946236559,
+      "css": "translate3d(-27.2581px, -40.2581px, 0px) scale(1.13978)",
+      "ratio": 3,
+      "width": 390,
+      "height": 582,
+      "draws": 10,
+      "host": 1
+    },
+    {
+      "delta": 7.812933662112624e-06,
+      "k": 0.07944444444444444,
+      "preview": 1.1827956989247312,
+      "css": "translate3d(-35.6452px, -52.6452px, 0px) scale(1.1828)",
+      "ratio": 3,
+      "width": 390,
+      "height": 582,
+      "draws": 10,
+      "host": 1
+    },
+    {
+      "delta": 9.731750533766938e-06,
+      "k": 0.07438888888888888,
+      "preview": 1.10752688172043,
+      "css": "translate3d(-20.9677px, -30.9677px, 0px) scale(1.10753)",
+      "ratio": 3,
+      "width": 390,
+      "height": 582,
+      "draws": 10,
+      "host": 1
+    },
+    {
+      "delta": 2.9036271739969717e-05,
+      "k": 0.07077777777777776,
+      "preview": 1.0537634408602148,
+      "css": "translate3d(-10.4839px, -15.4839px, 0px) scale(1.05376)",
+      "ratio": 3,
+      "width": 390,
+      "height": 582,
+      "draws": 10,
+      "host": 1
+    },
+    {
+      "delta": 2.4366389421298312e-05,
+      "k": 0.06499999999999999,
+      "preview": 0.9677419354838708,
+      "css": "translate3d(6.29032px, 9.29032px, 0px) scale(0.967742)",
+      "ratio": 3,
+      "width": 390,
+      "height": 582,
+      "draws": 10,
+      "host": 1
+    },
+    {
+      "delta": 2.4601068933038433e-05,
+      "k": 0.05994444444444443,
+      "preview": 0.8924731182795698,
+      "css": "translate3d(20.9677px, 30.9677px, 0px) scale(0.892473)",
+      "ratio": 3,
+      "width": 390,
+      "height": 582,
+      "draws": 10,
+      "host": 1
+    },
+    {
+      "delta": 1.7621235814438305e-05,
+      "k": 0.055611111111111104,
+      "preview": 0.8279569892473118,
+      "css": "translate3d(33.5484px, 49.5484px, 0px) scale(0.827957)",
+      "ratio": 3,
+      "width": 390,
+      "height": 582,
+      "draws": 10,
+      "host": 1
+    },
+    {
+      "delta": 2.842170943040401e-14,
+      "k": 0.052,
+      "preview": 1,
+      "css": "",
+      "ratio": 3,
+      "width": 390,
+      "height": 582,
+      "draws": 11,
+      "host": 1
+    }
+  ],
+  "contrast": [
+    {
+      "dark": false,
+      "focus": false,
+      "k": 0.035,
+      "ratio": 10.7,
+      "labels": 4,
+      "font": 11
+    },
+    {
+      "dark": false,
+      "focus": false,
+      "k": 0.052,
+      "ratio": 10.7,
+      "labels": 4,
+      "font": 11
+    },
+    {
+      "dark": false,
+      "focus": false,
+      "k": 0.29,
+      "ratio": 10.7,
+      "labels": 4,
+      "font": 12
+    },
+    {
+      "dark": false,
+      "focus": false,
+      "k": 0.7,
+      "ratio": 10.7,
+      "labels": 18,
+      "font": 13
+    },
+    {
+      "dark": false,
+      "focus": false,
+      "k": 1,
+      "ratio": 10.7,
+      "labels": 14,
+      "font": 14
+    },
+    {
+      "dark": false,
+      "focus": false,
+      "k": 1.4,
+      "ratio": 10.7,
+      "labels": 12,
+      "font": 15
+    },
+    {
+      "dark": false,
+      "focus": false,
+      "k": 2.6,
+      "ratio": 10.7,
+      "labels": 3,
+      "font": 18
+    },
+    {
+      "dark": false,
+      "focus": false,
+      "k": 3.2,
+      "ratio": 10.7,
+      "labels": 3,
+      "font": 19
+    },
+    {
+      "dark": false,
+      "focus": true,
+      "k": 0.035,
+      "ratio": 10.7,
+      "labels": 1,
+      "font": 11
+    },
+    {
+      "dark": false,
+      "focus": true,
+      "k": 0.052,
+      "ratio": 10.7,
+      "labels": 1,
+      "font": 11
+    },
+    {
+      "dark": false,
+      "focus": true,
+      "k": 0.29,
+      "ratio": 10.7,
+      "labels": 2,
+      "font": 12
+    },
+    {
+      "dark": false,
+      "focus": true,
+      "k": 0.7,
+      "ratio": 10.7,
+      "labels": 18,
+      "font": 13
+    },
+    {
+      "dark": false,
+      "focus": true,
+      "k": 1,
+      "ratio": 10.7,
+      "labels": 14,
+      "font": 14
+    },
+    {
+      "dark": false,
+      "focus": true,
+      "k": 1.4,
+      "ratio": 10.7,
+      "labels": 12,
+      "font": 15
+    },
+    {
+      "dark": false,
+      "focus": true,
+      "k": 2.6,
+      "ratio": 10.7,
+      "labels": 3,
+      "font": 18
+    },
+    {
+      "dark": false,
+      "focus": true,
+      "k": 3.2,
+      "ratio": 10.7,
+      "labels": 3,
+      "font": 19
+    },
+    {
+      "dark": true,
+      "focus": false,
+      "k": 0.035,
+      "ratio": 13.6,
+      "labels": 4,
+      "font": 11
+    },
+    {
+      "dark": true,
+      "focus": false,
+      "k": 0.052,
+      "ratio": 13.6,
+      "labels": 4,
+      "font": 11
+    },
+    {
+      "dark": true,
+      "focus": false,
+      "k": 0.29,
+      "ratio": 13.6,
+      "labels": 4,
+      "font": 12
+    },
+    {
+      "dark": true,
+      "focus": false,
+      "k": 0.7,
+      "ratio": 13.6,
+      "labels": 18,
+      "font": 13
+    },
+    {
+      "dark": true,
+      "focus": false,
+      "k": 1,
+      "ratio": 13.6,
+      "labels": 14,
+      "font": 14
+    },
+    {
+      "dark": true,
+      "focus": false,
+      "k": 1.4,
+      "ratio": 13.6,
+      "labels": 12,
+      "font": 15
+    },
+    {
+      "dark": true,
+      "focus": false,
+      "k": 2.6,
+      "ratio": 13.6,
+      "labels": 3,
+      "font": 18
+    },
+    {
+      "dark": true,
+      "focus": false,
+      "k": 3.2,
+      "ratio": 13.6,
+      "labels": 3,
+      "font": 19
+    },
+    {
+      "dark": true,
+      "focus": true,
+      "k": 0.035,
+      "ratio": 13.6,
+      "labels": 1,
+      "font": 11
+    },
+    {
+      "dark": true,
+      "focus": true,
+      "k": 0.052,
+      "ratio": 13.6,
+      "labels": 1,
+      "font": 11
+    },
+    {
+      "dark": true,
+      "focus": true,
+      "k": 0.29,
+      "ratio": 13.6,
+      "labels": 2,
+      "font": 12
+    },
+    {
+      "dark": true,
+      "focus": true,
+      "k": 0.7,
+      "ratio": 13.6,
+      "labels": 18,
+      "font": 13
+    },
+    {
+      "dark": true,
+      "focus": true,
+      "k": 1,
+      "ratio": 13.6,
+      "labels": 14,
+      "font": 14
+    },
+    {
+      "dark": true,
+      "focus": true,
+      "k": 1.4,
+      "ratio": 13.6,
+      "labels": 12,
+      "font": 15
+    },
+    {
+      "dark": true,
+      "focus": true,
+      "k": 2.6,
+      "ratio": 13.6,
+      "labels": 3,
+      "font": 18
+    },
+    {
+      "dark": true,
+      "focus": true,
+      "k": 3.2,
+      "ratio": 13.6,
+      "labels": 3,
+      "font": 19
+    }
+  ],
+  "inactive": {
+    "raf": 0,
+    "heat": 1,
+    "draws": 0,
+    "pending": true
+  },
+  "archiveSHA256": "cb8a8742709c0944934c8c27fee7ecd5b92f172f92999444774ba99ec74abdef"
+}

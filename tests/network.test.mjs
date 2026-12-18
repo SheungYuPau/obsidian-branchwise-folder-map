@@ -1,11 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {buildNetwork, compile, defaults, folderKey, mapId, virtualId} from '../src/network.ts';
-import {duration, extent, seed, step} from '../src/physics.ts';
+import {Relaxation, layoutChanged, extent, seed, step} from '../src/physics.ts';
 import {edgeAlpha,edgeTheme} from '../src/edge-theme.ts';
 import {nodeRadius} from '../src/graph-paint.ts';
 import {S,T,U,Z,complex,many,simple,source} from './fixtures.mjs';
-
 const drain = it => { for (;;) { const value=it.next(); if(value.done) return value.value; } };
 const input = d => ({
   source:()=>source(d), name:()=>d.name, links:()=>d.resolved,
@@ -24,7 +23,6 @@ function augmented() {
   return d;
 }
 const endpoints = g=>g.edges.map(e=>[e.source.id,e.target.id,e.kind,e.count]);
-
 test('real directed counts, exact paths, cycles, missing cache entries and self links',()=>{
   const g=graph(complex());
   assert.equal(g.byId.get(S).kind,'note');
@@ -130,7 +128,12 @@ test('pinned vertices remain fixed, cycles converge deterministically and no lin
   const run=()=>{
     const g=graph(augmented(),prefs,positions);
     const edges=endpoints(g);
-    for (let i=0;i<duration(g);i++) drain(step(g,prefs,1-i/duration(g)));
+    const motion=new Relaxation(g);
+    let n=0;
+    do {
+      assert.ok(n++<1000,'layout did not reach rest');
+      drain(step(g,prefs,motion.heat));
+    } while(!motion.settled(g.vertices,1));
     assert.deepEqual(endpoints(g),edges);
     for(const [id,p] of positions) {
       assert.equal(g.byId.get(id).x,p.x);assert.equal(g.byId.get(id).y,p.y);
@@ -161,7 +164,6 @@ test('turning grouping off removes the only folder force; no structural link is 
   drain(step(g,{...params,folders:true},1));assert.notEqual(v.x,x);
   assert.equal(g.edges.length,0);
 });
-
 function weight(hex,bg,opacity) {
   const rgb=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16)/255);
   const lin=v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);
@@ -188,4 +190,26 @@ test('both edge hues have comparable luminance, contrast and chroma in both them
     assert.ok(a.contrast>=3 && b.contrast>=3);
     assert.ok(Math.abs(a.contrast/b.contrast-1)<.025);
   }
+});
+
+test('cooling never stops ongoing movement, and one fast vertex breaks the quiet streak',()=>{
+  const g=graph(many(1200));
+  const motion=new Relaxation(g);
+  const v=g.vertices[0];
+  v.vx=1;
+  for(let i=0;i<300;i++)assert.equal(motion.settled(g.vertices,1),false);
+  v.vx=0;
+  for(let i=0;i<4;i++) assert.equal(motion.settled(g.vertices,1),false);
+  v.vx=1;
+  assert.equal(motion.settled(g.vertices,1),false);
+  v.fixed=true;
+  for(let i=0;i<5;i++) assert.equal(motion.settled(g.vertices,1),i===4);
+});
+test('topology distinguishes cache identity, count and rewiring with the same edge count',()=>{
+  const d=simple(), g=graph(d);
+  assert.equal(layoutChanged(g,graph(d)),false);
+  d.resolved[S][T]++;
+  assert.equal(layoutChanged(g,graph(d)),true);
+  d.resolved[S]={[U]:2};
+  assert.equal(layoutChanged(g,graph(d)),true);
 });

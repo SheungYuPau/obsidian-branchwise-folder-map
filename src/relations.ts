@@ -17,7 +17,6 @@ export interface Overlay {
 }
 export const ARROW_LIMIT = 60;
 export const blankOverlay = (): Overlay => ({arrows: [], peers: new Set(), hidden: 0, internal: 0, extra: 0});
-
 /** No guessed endpoints. A folded note may be revealed using the detail list.
  * Aggregates and exact arrows are distinct display modes. */
 export function* project(layout: Layout, scope: Item, groups: Group[], detail?: Group,
@@ -47,7 +46,6 @@ export function* project(layout: Layout, scope: Item, groups: Group[], detail?: 
   }
   return view;
 }
-
 export function* filtered(summary: Summary, kind?: Kind): Generator<void, Group[]> {
   if (!kind) return summary.groups;
   const result: Group[] = [];

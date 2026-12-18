@@ -1,3 +1,4 @@
+import {measureHostGap,ZoomDock} from './zoom.ts';
 import {add,button,clearContent,listen,release,icon} from './dom.ts';
 import {bindGestures,type Drag} from './gestures.ts';
 import {GraphPainter} from './graph-paint.ts';
@@ -5,14 +6,12 @@ import {GraphSide} from './graph-side.ts';
 import {Camera,type Point} from './layout.ts';
 import {consume,renamePath} from './model.ts';
 import {buildNetwork,mapId,type Arc,type Network,type Positions,type Preferences,type Vertex} from './network.ts';
-import {duration,extent,seed,step} from './physics.ts';
+import {Relaxation,layoutChanged,extent,seed,step} from './physics.ts';
 import {Settings,type Change} from './settings.ts';
 import type {Host} from './ui.ts';
-
 type Reason = 'start' | 'filter' | 'color' | 'cache' | 'refresh' | 'restart';
 type Panel = 'none' | 'inspect' | 'settings' | 'search';
 const fmt = (n: number) => n.toLocaleString();
-
 export class ForceMap {
   readonly el: HTMLElement;
   readonly camera = new Camera();
@@ -25,7 +24,7 @@ export class ForceMap {
   private readonly side: HTMLElement;
   private readonly status: HTMLElement;
   private readonly counter: HTMLElement;
-  private readonly zoomText: HTMLElement;
+  private readonly zoomDock: ZoomDock;
   private readonly legend: HTMLElement;
   private readonly message: HTMLElement;
   private readonly warning: HTMLElement;
@@ -48,6 +47,8 @@ export class ForceMap {
   private tooltipTimer = 0;
   private previewTimer = 0;
   private preview = false;
+  private rapidWheel = false;
+  private lastWheel = -Infinity;
   private dirtySince = -1;
   private pending = false;
   private running = false;
@@ -58,14 +59,15 @@ export class ForceMap {
   private held?: Vertex;
   private dragging = false;
   private removed = new Set<string>();
-  private interacting = 0;
-  private frames = 0;
-  private cycles = 0;
+  private motion?: Relaxation;
+  private get paused() { return !!this.prefs.paused; }
+  private pressing = false;
+  private offscreen = false;
+  private readonly intersection: IntersectionObserver;
   private solver?: Generator<void,void>;
   private dirty = true;
   private reason: Reason = 'start';
   private pause = () => new Promise<void>(resolve => this.win.setTimeout(resolve,0));
-
   constructor(container: HTMLElement, host: Host, prefs: Preferences, pins: Positions, clickOpen: boolean) {
     this.host = host;
     this.prefs = prefs;
@@ -82,6 +84,7 @@ export class ForceMap {
     const nav = add(bar,'div','tools');
     button(nav,'适应全图','fit',() => this.fit(),'fit');
     this.layoutButton = button(nav,'运行','simulate',() => this.play(),'play');
+    this.updateButton();
     const extra = add(bar,'div','extra');
     button(extra,'目录树','tree-mode',() => host.switchMode(),'folder');
     button(extra,'查找','search',() => this.show('search'),'search');
@@ -91,7 +94,13 @@ export class ForceMap {
     this.stage = add(body,'div','stage');
     this.side = add(body,'aside','inspector');
     this.side.hidden = true;
-    const canvas = this.canvas = add(this.stage,'canvas','canvas');
+    this.settingsButton.setAttribute('aria-expanded','false');
+    this.settingsButton.setAttribute('aria-label','图谱设置');
+    this.settingsButton.title = '图谱设置';
+    // Fixed input plane: the visual canvas may be transformed for a
+    // short camera preview. Hit tests still use the original stage frame.
+    const surface=add(this.stage,'div','surface');
+    const canvas = this.canvas = add(surface,'canvas','canvas');
     canvas.tabIndex = 0;
     canvas.setAttribute('aria-label','可拖动图谱。拖节点固定位置，拖空白平移，双指或加减键缩放，按 0 适应全图，Ctrl+F 查找，回车打开选中笔记。');
     this.renderer = new GraphPainter(canvas,this.camera);
@@ -101,10 +110,8 @@ export class ForceMap {
     this.error = add(this.stage,'div','error');
     this.error.hidden = true;
     this.error.setAttribute('role','alert');
-    const zoom = add(this.stage,'div','zoom');
-    button(zoom,'缩小','minus',() => this.zoom(1/1.4),'minus',true);
-    this.zoomText = button(zoom,'原始大小','actual',() => this.zoom(1/this.camera.scale),undefined,true);
-    button(zoom,'放大','plus',() => this.zoom(1.4),'plus',true);
+    this.zoomDock = new ZoomDock(this.stage,factor=>this.zoom(factor),()=>this.camera.scale,
+      ()=>this.panel==='settings' ? this.side.getBoundingClientRect().left : Infinity);
     const foot = add(el,'div','footer');
     this.legend = add(foot,'div','legend');
     this.counter = add(foot,'span','count');
@@ -125,14 +132,12 @@ export class ForceMap {
       open: v => void this.open(v),
       focus: v => this.locate(v.id),
       neighbors: v => {
-        this.stop();
         this.autoFit = false;
         this.route = undefined;
         this.camera.fit(extent([v,...v.edges.map(e => e.source === v ? e.target : e.source)]),1.85);
         this.requestDraw();
       },
       trace: edge => {
-        this.stop();
         this.autoFit = false;
         this.route = edge;
         this.camera.fit(extent([edge.source,edge.target]),1.9);
@@ -140,36 +145,60 @@ export class ForceMap {
       },
     });
     this.unbind = bindGestures(canvas,this.camera,{
-      press: () => { this.interacting++; this.stop(); },
+      press: () => { this.pressing=true; },
+      release: () => {
+        this.pressing=false;
+        this.win.clearTimeout(this.previewTimer);
+        this.previewTimer=0;
+        this.preview=false;
+        this.requestDraw();
+      },
       grab: (p,touch) => this.grab(p,touch),
-      change: () => this.moved(),
+      change: source => this.moved(source),
       tap: (p,touch,inspect) => this.tap(p,touch,inspect),
       hover: p => this.over(p),
-    });
-    listen(canvas,'contextmenu',e => {
+    },surface);
+    listen(surface,'contextmenu',e => {
       e.preventDefault();
       if (this.dragging) return;
-      const r = canvas.getBoundingClientRect();
+      const r = surface.getBoundingClientRect();
       this.tap({x:e.clientX-r.left,y:e.clientY-r.top},false,true);
     });
     listen(el,'keydown',e => this.key(e));
-    this.observer = new this.win.ResizeObserver(() => this.resize());
+    // Layout updates and backing-store changes are coalesced. Never clear
+    // a resized Canvas in an observer callback before the next paint.
+    this.observer = new this.win.ResizeObserver(this.scheduleResize);
+    this.win.visualViewport?.addEventListener('resize',this.scheduleResize);
+    this.win.addEventListener('resize',this.scheduleResize);
+    this.intersection = new this.win.IntersectionObserver(entries => {
+      this.offscreen = !entries[entries.length-1].isIntersecting;
+      this.visibility();
+    });
+    this.intersection.observe(el);
+    el.ownerDocument.addEventListener('visibilitychange',this.visibility);
     this.observer.observe(this.stage);
     this.observer.observe(el);
     this.resize();
     this.start('start');
   }
   private get dark() { return this.el.ownerDocument.body.classList.contains('theme-dark'); }
-
+  private needsResize = false;
+  private scheduleResize = () => {
+    this.needsResize=true;
+    this.requestDraw();
+  };
   private resize() {
     if (this.disposed) return;
+    this.needsResize=false;
     const el = this.el;
+    measureHostGap(el);
     el.classList.toggle('bf-narrow',el.clientWidth<735);
     el.classList.toggle('bf-phone',el.clientWidth<580);
     el.classList.toggle('bf-short',el.clientHeight<470);
     const w = this.stage.clientWidth, h = this.stage.clientHeight;
     if (w < 2 || h < 2) return;
     this.renderer.resize(w,h);
+    this.zoomDock.place();
     if (this.autoFit && this.graph) this.fitBounds();
     this.requestDraw();
   }
@@ -183,24 +212,25 @@ export class ForceMap {
     this.fitBounds();
     this.requestDraw();
   }
-  private moved() {
+  private moved(source?: 'wheel') {
+    const now=performance.now();
+    this.rapidWheel=source==='wheel' && now-this.lastWheel<64;
+    this.lastWheel=source==='wheel' ? now : -Infinity;
     this.autoFit = false;
     this.preview = !this.dragging && !!this.graph && (this.graph.edges.length>1100 || this.graph.vertices.length>3500);
     if (!this.dragging) this.renderer.resample();
     this.win.clearTimeout(this.previewTimer);
     this.previewTimer = 0;
-    if (this.preview) {
+    if (this.preview || this.motion) {
       this.previewTimer = this.win.setTimeout(() => {
         this.previewTimer = 0;
         this.preview = false;
         this.requestDraw();
-      },125);
+      },110);
     }
     this.requestDraw();
   }
   private zoom(factor: number) {
-    this.interacting++;
-    this.stop();
     this.camera.zoom(factor);
     this.moved();
   }
@@ -227,10 +257,10 @@ export class ForceMap {
         if (v) void this.open(v);
         break;
       }
-      case 'ArrowLeft': this.stop(); this.camera.x+=d; this.moved(); break;
-      case 'ArrowRight': this.stop(); this.camera.x-=d; this.moved(); break;
-      case 'ArrowUp': this.stop(); this.camera.y+=d; this.moved(); break;
-      case 'ArrowDown': this.stop(); this.camera.y-=d; this.moved(); break;
+      case 'ArrowLeft': this.camera.x+=d; this.moved(); break;
+      case 'ArrowRight': this.camera.x-=d; this.moved(); break;
+      case 'ArrowUp': this.camera.y+=d; this.moved(); break;
+      case 'ArrowDown': this.camera.y-=d; this.moved(); break;
       default: return;
     }
     e.preventDefault(); e.stopPropagation();
@@ -273,6 +303,7 @@ export class ForceMap {
         if (this.disposed) return;
         if (dragged) {
           this.rememberPin(v);
+          this.run();
           if (this.panel === 'inspect') this.drawer.inspect(v,this.prefs.references);
         } else this.renderer.resample();
         this.requestDraw();
@@ -291,7 +322,6 @@ export class ForceMap {
     this.requestDraw();
   }
   private tap(p: Point, touch: boolean, inspect: boolean) {
-    this.stop();
     const key = this.renderer.groupAt(p);
     if (key && this.graph) {
       this.show('none');
@@ -332,9 +362,9 @@ export class ForceMap {
     if (!gone) this.pins.set(id,{x:v.x,y:v.y,fixed:true});
   }
   private pin(v: Vertex) {
-    this.stop();
     v.fixed = !v.fixed;
     this.rememberPin(v);
+    this.run();
     this.drawer.inspect(v,this.prefs.references);
     this.requestDraw();
   }
@@ -352,6 +382,8 @@ export class ForceMap {
       this.canvas.focus({preventScroll:true});
     this.panel = panel;
     this.side.hidden = panel === 'none';
+    this.el.classList.toggle('bf-settings-open',panel==='settings');
+    this.settingsButton.setAttribute('aria-expanded',String(panel==='settings'));
     this.settingsButton.setAttribute('aria-pressed',String(panel === 'settings'));
     this.hover = undefined;
     this.route = undefined;
@@ -381,7 +413,6 @@ export class ForceMap {
     if (!this.graph || this.running) { this.jump = path; return; }
     const v = this.graph.byId.get(path);
     if (!v) { this.toast('未找到节点，请检查筛选条件。'); return; }
-    this.stop();
     this.autoFit = false;
     this.renderer.resample();
     this.selected = path;
@@ -398,67 +429,100 @@ export class ForceMap {
     this.tooltipTimer = this.win.setTimeout(() => this.message.hidden = true,2400);
   }
   private updateButton() {
-    const active = this.frames > 0;
+    const active = !!this.motion;
     const b = this.layoutButton;
-    const label = active ? '暂停' : '运行';
-    if (b.title === label) return;
+    const label = this.paused ? '运行' : active ? '暂停' : '自动';
+    const title = this.paused ? '运行自动布局' : active ? '暂停自动布局' : '自动布局已稳定，点按暂停自动唤醒';
+    if (b.title === title) return;
     b.replaceChildren();
-    b.title = label;
-    b.setAttribute('aria-label',label);
-    icon(b,active ? 'pause' : 'play');
+    b.title = title;
+    b.setAttribute('aria-label',title);
+    b.setAttribute('aria-pressed',String(!this.paused));
+    icon(b,this.paused ? 'play' : 'pause');
     add(b,'span','button-label',label);
   }
+  private discardStep() {
+    this.solver?.return();
+    this.solver = undefined;
+  }
   private stop() {
-    this.solver?.return();
-    this.solver = undefined;
-    this.frames = 0;
+    this.discardStep();
+    this.motion = undefined;
     this.updateButton();
     this.requestDraw();
   }
-  private play() { if (this.frames) this.stop(); else this.run(); }
+  private play() {
+    this.prefs.paused = !this.paused;
+    if (this.paused) this.stop();
+    else { this.updateButton(); this.run(); }
+  }
   private run() {
-    if (!this.graph || this.disposed || this.held || !this.graph.vertices.length) return;
-    this.renderer.resample();
-    this.solver?.return();
-    this.solver = undefined;
-    this.frames = this.cycles = duration(this.graph);
+    if (!this.graph || this.disposed || this.paused || !this.graph.vertices.length) return;
+    this.discardStep();
+    this.motion = new Relaxation(this.graph);
     this.updateButton();
     this.requestDraw();
   }
+  private get hidden() { return this.offscreen || this.el.ownerDocument.hidden; }
+  private visibility = () => {
+    if (this.disposed) return;
+    if (this.hidden) {
+      // Coalesce any metadata changes while the leaf or application is
+      // hidden. Abort work on a partial snapshot and rebuild on return.
+      if (this.running || this.dirtySince>=0 || this.el.getAttribute('aria-busy')==='true') {
+        this.pending=true;
+        this.serial++;
+        this.win.clearTimeout(this.timer);
+        this.running=false;
+      }
+      this.win.cancelAnimationFrame(this.raf);
+      this.raf=0;
+      this.win.clearTimeout(this.previewTimer);
+      this.previewTimer=0;
+      this.preview=false;
+    } else {
+      if (this.pending && !this.held) this.start(this.reason);
+      this.scheduleResize();
+    }
+  };
   private requestDraw() {
     if (this.disposed) return;
     this.dirty = true;
     this.queue();
   }
   private queue() {
+    if (this.hidden) return;
     if (!this.raf && !this.disposed) this.raf = this.win.requestAnimationFrame(() => {
       this.raf = 0;
+      if (this.needsResize) this.resize();
       if (this.disposed || !this.graph || !this.error.hidden) return;
       try {
         const graph = this.graph;
-        if (this.frames && this.stage.clientWidth > 1 && this.stage.clientHeight > 1) {
+        if (this.stage.clientWidth < 2 || this.stage.clientHeight < 2) return;
+        if (this.motion && !this.running && !this.pressing && !this.previewTimer) {
           const deadline = performance.now()+6;
           let iterations = 0;
           do {
-            this.solver ??= step(graph,this.prefs,0.08+0.92*this.frames/this.cycles);
+            this.solver ??= step(graph,this.prefs,this.motion.heat);
             if (this.solver.next().done) {
               this.solver = undefined;
               iterations++;
-              this.frames--;
+              if (this.motion.settled(graph.vertices,this.camera.scale)) this.motion=undefined;
               this.dirty = true;
               if (this.autoFit) this.fitBounds();
-              if (!this.frames) this.updateButton();
+              if (!this.motion) this.updateButton();
             }
-          } while (this.frames && iterations < 3 && performance.now()<deadline);
-          if (this.frames) this.queue();
+          } while (this.motion && iterations < 3 && performance.now()<deadline);
+          if (this.motion) this.queue();
         }
         if (this.dirty) {
           this.dirty = false;
           const key = this.hover ?? this.selected;
           const focus = this.held ?? (key ? graph.byId.get(key) : undefined);
-          const fast = this.preview && !this.frames && !this.held && this.renderer.preview(graph);
+          const moving = this.preview && !this.held;
           this.preview = false;
-          if (!fast) this.renderer.draw(graph,this.prefs,this.dark,focus,this.route);
+          if (!moving || !this.renderer.preview(graph,this.rapidWheel))
+            this.renderer.draw(graph,this.prefs,this.dark,focus,this.route,moving);
           this.updateStatus(graph);
         }
       } catch (e) { this.fail(e); }
@@ -475,12 +539,16 @@ export class ForceMap {
   private updateStatus(graph: Network) {
     const {drawn,candidates,clipped} = this.renderer.metrics;
     const percent = this.camera.scale*100;
-    this.zoomText.textContent = (percent < 10 ? percent.toFixed(1) : Math.round(percent))+'%';
+    this.zoomDock.label.textContent = (percent < 10 ? percent.toFixed(1) : Math.round(percent))+'%';
     const selected = this.selected && graph.byId.get(this.selected);
     const info = selected ? selected.title+(selected.fixed ? ' · 已固定' : '')+(clipped ? ' · 已略去两端均在屏外的旁支' : '') :
-      this.frames ? '布局中 · 拖动或缩放可暂停' : this.renderer.groupLabels.length ? '点分组名聚焦 · 双指缩放' : '拖节点固定 · 拖空白平移 · 双指缩放';
+      this.paused ? '已暂停 · 点运行恢复自动布局' : this.motion ? '自动布局中 · 稳定后休眠' : this.renderer.groupLabels.length ? '点分组名聚焦 · 双指缩放' : '拖节点固定 · 拖空白平移 · 双指缩放';
     if (this.status.textContent !== info) this.status.textContent = info;
-    const warning = candidates>drawn ? '概览抽线 · 当前绘制 '+fmt(drawn)+' / '+fmt(candidates)+' 条候选连接，点节点可查完整列表。' : '';
+    // Geometry must not depend on the number of edges in the viewport.
+    // Otherwise showing the notice can clip enough edges to hide it again.
+    const warning = graph.edges.length<=1600 ? '' : candidates>drawn ?
+      '概览抽线 · '+fmt(drawn)+' / '+fmt(candidates)+' 条 · 点节点查详情' :
+      '视口内绘制 '+fmt(drawn)+' 条 · 点节点查详情';
     if (this.warning.textContent !== warning) this.warning.textContent = warning;
     this.warning.hidden = !warning;
   }
@@ -506,7 +574,7 @@ export class ForceMap {
     if (this.disposed) return;
     if (old && next && old !== next) this.renames.push([old,next]);
     if (old && !next) this.removed.add(old);
-    if (this.held || (!structure && this.running)) { this.pending = true; return; }
+    if (this.hidden || this.held || (!structure && this.running)) { this.pending = true; return; }
     if (structure) { this.serial++; this.running = false; }
     const now = performance.now();
     if (this.dirtySince < 0) this.dirtySince = now;
@@ -517,12 +585,12 @@ export class ForceMap {
   private start(reason: Reason) {
     if (this.disposed) return;
     this.reason = reason;
-    if (this.held) { this.pending = true; return; }
+    if (this.hidden || this.held) { this.pending = true; return; }
     this.win.clearTimeout(this.timer);
     this.dirtySince = -1;
     this.pending = false;
     this.running = true;
-    this.stop();
+    this.discardStep();
     this.el.setAttribute('aria-busy','true');
     this.el.classList.add('bf-busy');
     this.error.hidden = true;
@@ -549,7 +617,6 @@ export class ForceMap {
     return graph;
   }
   private async build(reason: Reason, active: () => boolean) {
-    const inputVersion = this.interacting;
     const graph = await consume(this.snapshot(reason),active,this.pause);
     if (!graph || !active()) return;
     if (this.selected) this.selected = this.remap(this.selected);
@@ -557,6 +624,7 @@ export class ForceMap {
     this.renames = [];
     this.removed.clear();
     const first = !this.graph;
+    const changed = layoutChanged(this.graph,graph);
     this.graph = graph;
     this.route = undefined;
     this.hover = undefined;
@@ -579,12 +647,13 @@ export class ForceMap {
     if (first || reason === 'filter' || reason === 'restart') this.autoFit = true;
     this.resize();
     if (!graph.vertices.length) {
+      this.stop();
       this.message.hidden = false;
       this.win.clearTimeout(this.tooltipTimer);
       this.message.textContent = '没有符合条件的节点，请检查设置中的筛选条件。';
     } else {
       this.message.hidden = true;
-      if (this.interacting === inputVersion && (first || reason === 'filter' || reason === 'restart')) this.run();
+      if (changed || reason==='filter' || reason==='restart') this.run();
     }
     if (this.jump !== undefined) {
       const id = this.jump;
@@ -627,6 +696,10 @@ export class ForceMap {
     this.win.clearTimeout(this.timer);
     this.win.clearTimeout(this.previewTimer);
     this.observer.disconnect();
+    this.intersection.disconnect();
+    this.el.ownerDocument.removeEventListener('visibilitychange',this.visibility);
+    this.win.visualViewport?.removeEventListener('resize',this.scheduleResize);
+    this.win.removeEventListener('resize',this.scheduleResize);
     this.unbind();
     this.renderer.clear();
     this.graph = this.route = undefined;

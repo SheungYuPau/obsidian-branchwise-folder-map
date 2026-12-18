@@ -7,7 +7,6 @@ export const simple = () => ({
   // Explicit fixture, never inferred from note text.
   resolved: {[S]: {[T]: 2}, [T]: {[S]: 1}},
 });
-
 export function gallery() {
   const base = simple();
   base.folders = ['计划/待验证'];
